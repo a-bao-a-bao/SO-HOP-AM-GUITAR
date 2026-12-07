@@ -146,7 +146,16 @@ main{overflow:auto;min-height:0;scroll-behavior:auto}
 .primary{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
 #back{display:none}
 .page{padding:clamp(20px,4vw,48px) max(4vw,16px) 40vh;max-width:1100px}
-.page h2{font-size:clamp(28px,4.5vw,46px);line-height:1.05;font-weight:800;margin:0 0 10px;text-wrap:balance;letter-spacing:-.01em}
+.page h2{font-size:clamp(28px,4.5vw,46px);line-height:1.05;font-weight:800;margin:0;text-wrap:balance;letter-spacing:-.01em}
+.ttl{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;margin:0 0 12px}.ttl h2{flex:0 1 auto;margin-right:4px}.ttl .tb{display:flex;gap:8px;flex-wrap:wrap}
+.ttl .tb button{min-height:44px;border-radius:999px;padding:0 16px;font-weight:700;font-size:15px;white-space:nowrap}
+#plOpen{background:var(--wood);color:var(--woodink);border-color:var(--wood)}#plOpen[aria-pressed=true]{background:var(--card);color:var(--ink);border-color:var(--line)}
+#perf{position:fixed;inset:0;z-index:15;background:var(--bg);color:var(--ink);display:flex;flex-direction:column}#perf[hidden]{display:none}
+#perf .ph{display:flex;align-items:center;gap:8px;padding:6px 10px;border-bottom:1px solid var(--line);flex-wrap:wrap}#perf .ph b{flex:1;min-width:0;font-size:17px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#perf .ph button{min-height:40px;min-width:40px;padding:0 10px}#perf .ph .fsn{font-size:13px;min-width:2.4em;text-align:center;color:var(--muted,#777)}
+#perf .pb{flex:1;min-height:0;padding:10px 14px 12px;overflow:hidden}#perf .pb .lyr{height:100%;column-gap:28px;column-fill:auto;column-rule:1px solid var(--line)}
+#perf .pb .lyr .ln{break-inside:avoid}#perf .pb.scroll{overflow:auto}#perf .pb.scroll .lyr{height:auto;columns:1!important}
+@media(max-width:600px){.ttl .tb button{padding:0 12px;font-size:14px}#perf .ph .hide-s{display:none}}
 .meta{display:inline-block;font-weight:600;font-size:15px;padding:4px 12px;border-radius:999px;background:var(--sel);margin-bottom:22px}
 .lyr{font-size:calc(var(--fs,19px));line-height:1.7}
 .lyr .ln{min-height:1.1em;overflow-wrap:anywhere}
@@ -244,7 +253,7 @@ header button{white-space:nowrap}header h1 svg{flex:none}@media(max-width:520px)
 </div>
 </div>
 <div id="toast" role="status"><span id="tmsg"></span><button id="tundo" type="button">Hoàn tác</button></div>
-<script>window.SOHOPAM_PWA=true;window.SOHOPAM_VER="202612071030";</script>
+<script>window.SOHOPAM_PWA=true;window.SOHOPAM_VER="v32";</script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -522,18 +531,19 @@ function plRebind(){ // gọi sau khi vẽ lại bài (đổi tông, cỡ chữ�
 }
 function plBarHtml(s){
  const st=plStyle(s),o=plPrefs.dieu[s.id]||'';const t=tagsOf(s);
- return '<div class="player" id="player"><button type="button" id="pPlay" class="pmain" aria-pressed="'+PL.on+'">'+(PL.on?'❚❚ Tạm dừng':'▶ Nghe thử')+'</button>'+
+ return '<div class="player" id="player"><button type="button" id="pPlay" class="pmain" aria-pressed="'+PL.on+'">'+(PL.on?'❚❚ Tạm dừng':'▶ Phát')+'</button>'+
  '<button type="button" id="pStop" aria-label="Về đầu bài">⏮</button>'+
  '<label class="pd"><span>Điệu</span><select id="pDieu" aria-label="Điệu khi nghe thử"><option value="">'+esc(PAT[t.dieu]?t.dieu:(DEF_BY_NHIP[t.nhip]||'Ballad'))+' (theo bài)</option>'+Object.keys(PAT).map(d=>'<option value="'+esc(d)+'"'+(o===d?' selected':'')+'>'+esc(d)+'</option>').join('')+'</select></label>'+
  '<label class="pd"><span>Kiểu</span><select id="pKieu" aria-label="Kiểu chơi"><option value="">'+KIEU[PAT[st.dieu].def]+' (theo điệu)</option>'+Object.entries(KIEU).map(([k,v])=>'<option value="'+k+'"'+(plPrefs.kieu[s.id]===k?' selected':'')+'>'+v+'</option>').join('')+'</select></label>'+
  '<div class="pg" role="group" aria-label="Tốc độ"><button type="button" data-bpm="-4" aria-label="Chậm hơn">−</button><span><input id="pBpm" type="text" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" aria-label="Tốc độ (nhịp/phút), gõ số từ 40 đến 240" value="'+st.bpm+'"> nhịp/phút</span><button type="button" data-bpm="4" aria-label="Nhanh hơn">+</button></div>'+
  '<button type="button" id="pMute" aria-pressed="'+plPrefs.mute+'" aria-label="'+(plPrefs.mute?'Bật tiếng đàn':'Tắt tiếng đàn')+'">'+(plPrefs.mute?'🔇<span class="lbl"> Tiếng đàn: Tắt</span>':'🎸<span class="lbl"> Tiếng đàn: Bật</span>')+'</button>'+
- '<label class="pd pv"><select id="pVoice" aria-label="Giọng ngân theo hợp âm">'+[['','Giọng: Tắt'],['docnam','Lời – giọng nam'],['docnu','Lời – giọng nữ']].map(([k,l])=>'<option value="'+k+'"'+(plPrefs.voice===k?' selected':'')+'>'+l+'</option>').join('')+'</select></label></div>';
+ '<label class="pd pv"><select id="pVoice" aria-label="Giọng ngân theo hợp âm">'+[['','Giọng: Tắt'],['docnam','Lời – giọng nam'],['docnu','Lời – giọng nữ']].map(([k,l])=>'<option value="'+k+'"'+(plPrefs.voice===k?' selected':'')+'>'+l+'</option>').join('')+'</select></label><button type="button" id="pClose" aria-label="Đóng nghe thử">✕</button></div>';
 }
 function plBar(){const b=$('#player'),s=songs.find(x=>x.id===cur);if(b&&s)b.outerHTML=plBarHtml(s)}
 document.addEventListener('click',e=>{
  const b=e.target.closest('#player button');if(!b)return;e.stopPropagation();
  if(b.id==='pPlay'){PL.on?plStop(false):plStart();return}
+ if(b.id==='pClose'){plSetOpen(false);return}
  if(b.id==='pStop'){const was=PL.on;plStop(true);if(was)plStart(0);else $('#main').scrollTo({top:0});return}
  if(b.id==='pMute'){plPrefs.mute=!plPrefs.mute;LS.set('sh.play',plPrefs);if(PL.master&&actx)PL.master.gain.setTargetAtTime(plPrefs.mute?0:1,actx.currentTime,.02);plBar();return}
  if(b.dataset.bpm){const s=songs.find(x=>x.id===cur);const v=Math.min(240,Math.max(40,plStyle(s).bpm+ +b.dataset.bpm));plPrefs.bpm[s.id]=v;LS.set('sh.play',plPrefs);$('#pBpm').value=v;return}
@@ -564,6 +574,42 @@ document.addEventListener('change',e=>{if(e.target.id!=='pDieu')return;const s=s
  if(e.target.value)plPrefs.dieu[s.id]=e.target.value;else delete plPrefs.dieu[s.id];delete plPrefs.bpm[s.id];LS.set('sh.play',plPrefs);
  if(PL.on){PL.step=0}plBar()});
 
+function plSetOpen(on){plOpen=on;if(!on&&PL.on)plStop(true);const m=$('#main'),y=m.scrollTop;renderSong();m.scrollTop=y;if(on){const b=$('#pPlay');if(b)b.focus({preventScroll:true})}else{const b=$('#plOpen');if(b)b.focus({preventScroll:true})}}
+document.addEventListener('click',e=>{const b=e.target.closest('#plOpen');if(b)plSetOpen(!plOpen)});
+/* Mở rộng bản nhạc (biểu diễn) */
+const PERF={fs:0,auto:true,wl:null};
+function perfEl(){let d=$('#perf');if(!d){d=document.createElement('div');d.id='perf';d.hidden=true;d.setAttribute('role','dialog');d.setAttribute('aria-label','Bản nhạc toàn màn hình');document.body.appendChild(d)}return d}
+function perfOpen(){const s=songs.find(x=>x.id===cur);if(!s)return;stopScroll();const d=perfEl();d.hidden=false;PERF.auto=true;perfRender();
+ const r=document.documentElement;try{if(r.requestFullscreen&&!document.fullscreenElement)r.requestFullscreen().catch(()=>{})}catch(e){}
+ try{if(navigator.wakeLock)navigator.wakeLock.request('screen').then(w=>PERF.wl=w).catch(()=>{})}catch(e){}
+ const c=$('#perfX');if(c)c.focus({preventScroll:true})}
+function perfClose(){const d=$('#perf');if(!d||d.hidden)return;d.hidden=true;d.innerHTML='';if(typeof popHide==='function')try{popHide()}catch(e){}
+ try{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}try{if(PERF.wl){PERF.wl.release();PERF.wl=null}}catch(e){}
+ const b=$('#perfBtn');if(b)b.focus({preventScroll:true})}
+function perfRender(){const s=songs.find(x=>x.id===cur),d=$('#perf');if(!s||!d||d.hidden)return;const k=keyShift[s.id]||0;
+ d.innerHTML='<div class="ph"><b>'+esc(s.title)+'</b><span class="hide-s" style="font-size:13px;opacity:.7">Tông '+(k>0?'+'+k:k)+'</span>'+
+ '<button type="button" data-pf="-1" aria-label="Chữ nhỏ hơn">A−</button><span class="fsn" id="perfFs"></span><button type="button" data-pf="1" aria-label="Chữ to hơn">A+</button>'+
+ '<button type="button" data-pf="fit" aria-label="Tự vừa màn hình">⤢<span class="hide-s"> Vừa màn hình</span></button><button type="button" id="perfX" aria-label="Thu nhỏ, trở lại">✕<span class="hide-s"> Thu nhỏ</span></button></div>'+
+ '<div class="pb" id="perfB"><div class="lyr '+view.mode+'">'+renderLyrics(s.body,view.mode,k,false)+'</div></div>';
+ perfFit()}
+function perfFit(){const b=$('#perfB');if(!b)return;const l=b.querySelector('.lyr');const W=b.clientWidth,H=b.clientHeight;if(!W||!H)return;
+ const fits=(fs,c)=>{l.style.fontSize=fs+'px';l.style.columns=c;return l.scrollWidth<=l.clientWidth+1&&l.scrollHeight<=H+2};
+ b.classList.remove('scroll');
+ if(PERF.auto){let best=null;const maxC=Math.max(1,Math.min(4,Math.floor(W/230)));
+  for(let c=1;c<=maxC;c++){let lo=11,hi=Math.min(44,Math.floor(W/c/9)),ok=0;while(lo<=hi){const m=(lo+hi)>>1;if(fits(m,c)){ok=m;lo=m+1}else hi=m-1}if(ok&&(!best||ok>best.fs))best={fs:ok,c}}
+  if(best){PERF.fs=best.fs;PERF.c=best.c}else{PERF.fs=Math.max(14,Math.min(18,Math.floor(W/24)));PERF.c=1}}
+ else{let c=PERF.c||1;const maxC=Math.max(1,Math.min(4,Math.floor(W/230)));let ok=false;for(let x=1;x<=maxC;x++){if(fits(PERF.fs,x)){c=x;ok=true;break}}PERF.c=ok?c:1}
+ l.style.fontSize=PERF.fs+'px';l.style.columns=PERF.c;
+ if(!(l.scrollWidth<=l.clientWidth+1&&l.scrollHeight<=H+2)){b.classList.add('scroll')}
+ const n=$('#perfFs');if(n)n.textContent=PERF.fs}
+document.addEventListener('click',e=>{if(e.target.closest('#perfBtn')){perfOpen();return}
+ const d=$('#perf');if(!d||d.hidden)return;if(e.target.closest('#perfX')){perfClose();return}
+ const f=e.target.closest('[data-pf]');if(f){if(f.dataset.pf==='fit')PERF.auto=true;else{PERF.auto=false;PERF.fs=Math.min(60,Math.max(10,PERF.fs+ +f.dataset.pf))}perfFit()}});
+document.addEventListener('keydown',e=>{const d=$('#perf');if(e.key==='Escape'&&!e.defaultPrevented&&d&&!d.hidden){e.preventDefault();perfClose()}});
+let perfRT=0;addEventListener('resize',()=>{clearTimeout(perfRT);perfRT=setTimeout(perfFit,150)});
+document.addEventListener('fullscreenchange',()=>setTimeout(perfFit,100));
+document.addEventListener('visibilitychange',()=>{const d=$('#perf');if(document.visibilityState==='visible'&&d&&!d.hidden&&!PERF.wl&&navigator.wakeLock)navigator.wakeLock.request('screen').then(w=>PERF.wl=w).catch(()=>{})});
+
 const PWA=!!window.SOHOPAM_PWA||/github\.io$/.test(location.hostname);
 const MIC={rec:null,chunks:[],stream:null};
 const OFF=(window.SOHOPAM_OFFLINE&&Array.isArray(window.SOHOPAM_OFFLINE.songs))?window.SOHOPAM_OFFLINE:null;
@@ -574,7 +620,7 @@ let q='',filt=LS.get('sh.filt',{nhip:'',dieu:'',loai:''});if(filt.loai===BDT){fi
 const COLL=(()=>{try{return new Intl.Collator('vi',{sensitivity:'base',numeric:true})}catch(e){return {compare:(a,b)=>fold(a).localeCompare(fold(b))}}})();
 const view=LS.get('sh.view',{mode:'inline',fs:19});
 let keyShift=LS.get('sh.keys',{});
-let scrollOn=false,scrollSpeed=LS.get('sh.speed',20),raf=0,lastT=0;
+let plOpen=false;let scrollOn=false,scrollSpeed=LS.get('sh.speed',20),raf=0,lastT=0;
 
 function status(t){const s=$('#status');s.hidden=!t;s.textContent=t||''}
 function sorted(){
@@ -642,12 +688,12 @@ function renderSong(){
  '<div class="grp" role="group" aria-label="Kiểu hiển thị hợp âm"><button type="button" data-mode="inline" aria-pressed="'+(view.mode==='inline')+'">Trong dòng</button><button type="button" data-mode="above" aria-pressed="'+(view.mode==='above')+'">Trên chữ</button></div>'+
  '<div class="grp" role="group" aria-label="Tự cuộn"><button type="button" id="play" aria-pressed="'+scrollOn+'">'+(scrollOn?'❚❚ Dừng':'▶ Tự cuộn')+'</button><button type="button" data-sp="-5" aria-label="Cuộn chậm hơn">−</button><span>'+scrollSpeed+'</span><button type="button" data-sp="5" aria-label="Cuộn nhanh hơn">+</button></div>'+
  '<div class="sp"></div><button id="edit" class="primary" type="button">✎ Sửa bài</button></div>'+
- '<article class="page"><h2>'+esc(s.title)+'</h2><div class="tags">'+tagRow(s)+(metaRest(s.meta)?'<span class="meta">'+renderLyrics(metaRest(s.meta),'inline',k).replace(/^<div class="ln">|<\/div>$/g,'')+'</span>':'')+'</div>'+listenHtml(s)+
- '<div class="lyr '+view.mode+'" style="--fs:'+view.fs+'px">'+renderLyrics(s.body,view.mode,k,true)+'</div></article>'+plBarHtml(s);
+ '<article class="page"><div class="ttl"><h2>'+esc(s.title)+'</h2><div class="tb"><button type="button" id="plOpen" aria-pressed="'+plOpen+'" aria-expanded="'+plOpen+'">'+(plOpen?'✕ Đóng nghe thử':'🎵 Nghe thử')+'</button><button type="button" id="perfBtn" aria-label="Mở rộng bản nhạc toàn màn hình">⛶ Mở rộng</button></div></div><div class="tags">'+tagRow(s)+(metaRest(s.meta)?'<span class="meta">'+renderLyrics(metaRest(s.meta),'inline',k).replace(/^<div class="ln">|<\/div>$/g,'')+'</span>':'')+'</div>'+listenHtml(s)+
+ '<div class="lyr '+view.mode+'" style="--fs:'+view.fs+'px">'+renderLyrics(s.body,view.mode,k,true)+'</div></article>'+(plOpen?plBarHtml(s):'');
  plRebind();
 }
 function open(id,push=true){
- stopScroll();if(PL.on)plStop(true);PL.cur=0;PL.song=null;editing=null;cur=id;
+ stopScroll();if(PL.on)plStop(true);PL.cur=0;PL.song=null;editing=null;plOpen=false;perfClose();cur=id;
  if(push&&location.hash.slice(1)!==id)location.hash=id||'';
  renderList();renderSong();$('#main').scrollTop=0;
 }
