@@ -254,7 +254,7 @@ header button{white-space:nowrap}header h1 svg{flex:none}@media(max-width:520px)
 </div>
 </div>
 <div id="toast" role="status"><span id="tmsg"></span><button id="tundo" type="button">Hoàn tác</button></div>
-<script>window.SOHOPAM_PWA=true;window.SOHOPAM_VER="v33";</script>
+<script>window.SOHOPAM_PWA=true;window.SOHOPAM_VER="v34";</script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -925,7 +925,7 @@ async function loadFile(){try{const r=await fetch('songs.json');songs=await r.js
 
 (async()=>{
  if(OFF){const d=new Date(OFF.at||Date.now());const st=$('#status');st.hidden=false;st.innerHTML='💾 App lưu trên máy · dữ liệu ngày '+esc(d.toLocaleDateString('vi-VN'))+' · '+songs.length+' bài. Mở được không cần mạng. Sửa bài, ghi âm, nghe bản ghi, giọng Claude cần mạng: <a href="'+APP_URL+'" target="_blank" rel="noopener" data-net="Mở app qua link">🌐 Mở app qua link</a>';renderAll();$('#count').textContent=songs.length+' bài';return}
- if(PWA){const loc=LS.get('sh.local',null);if(Array.isArray(loc)&&loc.length){songs=loc;if(!LS.get('sh.patch.hz1',false)){try{const r=await fetch('songs.json',{cache:'no-store'});const nw=await r.json();['s031','s040','s120'].forEach(id=>{const n=nw.find(x=>x.id===id),i=songs.findIndex(x=>x.id===id);if(n&&i>=0){songs[i]={...songs[i],title:n.title,body:n.body,py:n.py}}});LS.set('sh.local',songs);if((nw.find(x=>x.id==='s040')||{}).py)LS.set('sh.patch.hz1',true)}catch(e){}}}else{try{const r=await fetch('songs.json');songs=await r.json();LS.set('sh.local',songs)}catch(e){}}
+ if(PWA){const loc=LS.get('sh.local',null);if(Array.isArray(loc)&&loc.length){songs=loc;if(!LS.get('sh.patch.hz2',false)){try{const r=await fetch('songs.json',{cache:'no-store'});const nw=await r.json();['s031','s040','s120'].forEach(id=>{const n=nw.find(x=>x.id===id),i=songs.findIndex(x=>x.id===id);if(n&&i>=0){songs[i]={...songs[i],title:n.title,body:n.body,py:n.py}}});LS.set('sh.local',songs);if((nw.find(x=>x.id==='s040')||{}).py)LS.set('sh.patch.hz2',true)}catch(e){}}}else{try{const r=await fetch('songs.json');songs=await r.json();LS.set('sh.local',songs)}catch(e){}}
   const persist=()=>setTimeout(()=>LS.set('sh.local',songs),0);col={doc:id=>({set:async()=>persist(),update:async()=>persist(),delete:async()=>persist()})};
   renderAll();$('#count').textContent=songs.length+' bài';return}
  offInit();
