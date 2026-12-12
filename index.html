@@ -255,7 +255,7 @@ header button{white-space:nowrap}header h1 svg{flex:none}@media(max-width:520px)
 </div>
 </div>
 <div id="toast" role="status"><span id="tmsg"></span><button id="tundo" type="button">Hoàn tác</button></div>
-<script>window.SOHOPAM_PWA=true;window.SOHOPAM_VER="v35";</script>
+<script>window.SOHOPAM_PWA=true;window.SOHOPAM_VER="v36";</script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -368,10 +368,44 @@ function diagram(v){
  fr.forEach((f,i)=>{if(f<=0||done.has(i))return;s+='<circle cx="'+X(i)+'" cy="'+Y(f)+'" r="9" fill="var(--dot)"/>'+(fi[i]?'<text x="'+X(i)+'" y="'+(Y(f)+4.5)+'" font-size="12" font-weight="700" text-anchor="middle" fill="var(--dotink)">'+fi[i]+'</text>':'')});
  return s+'</svg>';
 }
+
+/* Mở khóa âm thanh trên điện thoại (bản sửa 12/12/2026).
+   iPhone/iPad: tiếng Web Audio bị tắt theo nút gạt Im lặng và chỉ chạy sau khi chạm.
+   Cách xử lý: (1) đặt phiên âm thanh kiểu "phát nhạc" (navigator.audioSession, iOS 17+);
+   (2) phát một đoạn âm thanh im lặng lặp lại bằng thẻ <audio> trong lúc chạm, để iPhone coi app là trình phát nhạc, không bị nút Im lặng tắt tiếng;
+   (3) trong lúc chạm: resume() AudioContext và phát 1 mẫu im lặng để mở khóa;
+   (4) nếu sau khi bấm phát mà AudioContext vẫn chưa chạy thì báo cho người dùng. */
+const AUD_SIL = 'data:audio/wav;base64,UklGRsQPAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YaAPAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA';
+const AUD_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+let audSilEl = null;
+function audUnlock(ctx, quiet){
+  if (!quiet) try { if (navigator.audioSession && navigator.audioSession.type !== 'playback') navigator.audioSession.type = 'playback'; } catch (e) {}
+  if (AUD_IOS && !quiet) try {
+    if (!audSilEl) { audSilEl = document.createElement('audio'); audSilEl.setAttribute('playsinline', ''); audSilEl.setAttribute('webkit-playsinline', ''); audSilEl.setAttribute('x-webkit-airplay', 'deny'); audSilEl.preload = 'auto'; audSilEl.loop = true; audSilEl.src = AUD_SIL; }
+    if (audSilEl.paused) { const p = audSilEl.play(); if (p && p.catch) p.catch(() => {}); }
+  } catch (e) {}
+  if (ctx) try {
+    if (ctx.state !== 'running') { const p = ctx.resume(); if (p && p.catch) p.catch(() => {}); }
+    const b = ctx.createBuffer(1, 1, 22050), s = ctx.createBufferSource(); s.buffer = b; s.connect(ctx.destination); s.start(0);
+  } catch (e) {}
+}
+function audCheck(ctx){ // gọi sau khi bấm phát: báo nếu máy vẫn chưa cho phát tiếng
+  setTimeout(() => {
+    if (!ctx || ctx.state === 'running') {
+      if (AUD_IOS) { let seen = false; try { seen = localStorage.getItem('audio.tip.v1') === '1'; localStorage.setItem('audio.tip.v1', '1'); } catch (e) {}
+        if (!seen) (m=>toast(m))('Nếu chưa nghe thấy tiếng: anh tăng âm lượng của máy (nút bên hông). Bản này đã phát được cả khi iPhone gạt Im lặng.'); }
+      return;
+    }
+    (m=>toast(m))('Máy chưa cho phát tiếng. Anh chạm lại nút phát, tăng âm lượng và tắt chế độ Im lặng (nút gạt bên hông iPhone) rồi thử lại nhé.');
+  }, 700);
+}
+function audRelease(){ if (audSilEl && !audSilEl.paused) try { audSilEl.pause(); } catch (e) {} }
+document.addEventListener('visibilitychange', () => { if (document.hidden && audSilEl && !audSilEl.paused) try { audSilEl.pause(); } catch (e) {} });
 /* tiếng đàn (Karplus-Strong) */
 let actx=null;
+['touchend','pointerup','click','keydown'].forEach(t=>document.addEventListener(t,()=>{if(actx)audUnlock(actx,true)},{capture:true,passive:true}));
 function strum(v){
- try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();}catch(e){return}
+ try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();audUnlock(actx);}catch(e){toast('Thiết bị này chưa phát được âm thanh.');return}
  const OPENF=[82.41,110,146.83,196,246.94,329.63];const sr=actx.sampleRate;let t=actx.currentTime+.02;
  v.fr.forEach((f,i)=>{if(f<0)return;const hz=OPENF[i]*Math.pow(2,f/12);const N=Math.round(sr/hz),len=Math.round(sr*2.2);
   const buf=actx.createBuffer(1,len,sr),d=buf.getChannelData(0);for(let k=0;k<N;k++)d[k]=Math.random()*2-1;
@@ -519,7 +553,7 @@ function plFrame(){
 }
 function plStart(from){
  const s=songs.find(x=>x.id===cur);if(!s)return;
- try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume()}catch(e){toast('Thiết bị này chưa phát được âm thanh.');return}
+ try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();audUnlock(actx);audCheck(actx)}catch(e){toast('Thiết bị này chưa phát được âm thanh.');return}
  if(!PL.master){PL.master=actx.createGain();PL.master.connect(actx.destination)}
  PL.master.gain.cancelScheduledValues(actx.currentTime);PL.master.gain.setValueAtTime(plPrefs.mute?0:1,actx.currentTime);
  PL.lastLn=null;if(/^doc/.test(plPrefs.voice)&&!TTS){try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;SS&&SS.speak(u)}catch(e){}ensureVoices().then(ok=>{if(!ok)toast(VI_HELP)})}
@@ -529,7 +563,7 @@ function plStart(from){
  clearInterval(PL.timer);PL.timer=setInterval(plTick,25);plTick();cancelAnimationFrame(PL.raf);PL.raf=requestAnimationFrame(plFrame);plBar();
 }
 function plStop(reset){
- PL.on=false;clearInterval(PL.timer);cancelAnimationFrame(PL.raf);PL.q=[];
+ PL.on=false;audRelease();clearInterval(PL.timer);cancelAnimationFrame(PL.raf);PL.q=[];
  if(PL.master&&actx){PL.master.gain.cancelScheduledValues(actx.currentTime);PL.master.gain.setTargetAtTime(0,actx.currentTime,.03);
   const g=PL.master;PL.master=null;setTimeout(()=>{try{g.disconnect()}catch(e){}},400)}
  if(SS)SS.cancel();if(TTS&&TTS.active())TTS.stop().catch(()=>{});PL.lastLn=null;
