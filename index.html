@@ -161,6 +161,20 @@ main{overflow:auto;min-height:0;scroll-behavior:auto}
 .lyr .ln{min-height:1.1em;overflow-wrap:anywhere}
 .lyr .gap{height:1em}
 .c{color:var(--chord);font-weight:800}
+#metBtn[aria-pressed=true]{background:var(--wood);color:var(--woodink);border-color:var(--wood)}
+#met{position:fixed;left:0;right:0;bottom:0;z-index:16;background:var(--wood);color:var(--woodink);padding:10px max(3vw,14px) calc(10px + env(safe-area-inset-bottom));box-shadow:0 -6px 20px rgba(0,0,0,.25)}
+#met[hidden]{display:none}#met .mh{display:flex;align-items:center;gap:10px;margin-bottom:8px}#met .mh b{font-size:16px;flex:1}
+#met .dots{display:flex;gap:8px;align-items:center}#met .dot{width:22px;height:22px;border-radius:50%;border:2px solid #8a6a60;background:transparent;transition:background .05s}
+#met .dot.acc{width:28px;height:28px}#met .dot.mid{width:25px;height:25px}#met .dot.on{background:#ffd34d;border-color:#ffd34d}#met .dot.acc.on{background:#ff7a59;border-color:#ff7a59}
+#met .mr{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#met button{background:#4a302a;border:1px solid #5e3e36;color:var(--woodink);min-height:44px;min-width:44px;border-radius:10px;padding:0 12px;font-size:16px}
+#met .mgo{background:var(--woodink);color:var(--wood);font-weight:700;min-width:130px}
+#met .pg{display:flex;align-items:center;gap:4px;border:1px solid #5e3e36;border-radius:12px;padding:2px}#met .pg button{border:0;background:none}
+#met input{width:3.2em;text-align:center;font-size:18px;font-weight:700;min-height:40px;border-radius:8px;border:1px solid #5e3e36;background:#3a241f;color:var(--woodink)}
+#met select{min-height:44px;border-radius:10px;border:1px solid #5e3e36;background:#4a302a;color:var(--woodink);padding:0 8px;font-size:16px}
+#met .tn{font-size:13px;opacity:.75;min-width:5.5em}
+body.met-open #main{padding-bottom:190px}
+@media(max-width:600px){#met .mr{display:grid;grid-template-columns:1fr 1fr;gap:6px}#met .mgo{grid-column:span 2}#met .pg{grid-column:span 2;justify-content:space-between}#met select{width:100%}#met .tn{display:none}}
 ruby{display:inline-flex;flex-direction:column;align-items:center;vertical-align:bottom;line-height:1.15;margin:0 .06em}rt{display:block;order:-1;font-size:.5em;font-weight:500;color:#8a7a70;letter-spacing:0;line-height:1.1;text-transform:none;white-space:nowrap;padding:0 .12em}.lyr.hz{line-height:1.5}.lyr.hz .ln{margin-bottom:.35em}.lyr.hz.above .ln{line-height:1.3}.page h2 rt{font-size:.32em;font-weight:600}
 .c.r{color:var(--red)}
 .ks{border-radius:6px;transition:background-color .15s}
@@ -255,7 +269,7 @@ header button{white-space:nowrap}header h1 svg{flex:none}@media(max-width:520px)
 </div>
 </div>
 <div id="toast" role="status"><span id="tmsg"></span><button id="tundo" type="button">Hoàn tác</button></div>
-<script>window.SOHOPAM_PWA=true;window.SOHOPAM_VER="v36";</script>
+<script>window.SOHOPAM_PWA=true;window.SOHOPAM_VER="v37";</script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -557,7 +571,7 @@ function plStart(from){
  if(!PL.master){PL.master=actx.createGain();PL.master.connect(actx.destination)}
  PL.master.gain.cancelScheduledValues(actx.currentTime);PL.master.gain.setValueAtTime(plPrefs.mute?0:1,actx.currentTime);
  PL.lastLn=null;if(/^doc/.test(plPrefs.voice)&&!TTS){try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;SS&&SS.speak(u)}catch(e){}ensureVoices().then(ok=>{if(!ok)toast(VI_HELP)})}
- stopScroll();PL.song=s;PL.seq=plSeq();if(!PL.seq.length){toast('Bài này chưa có hợp âm để chạy.');return}
+ if(MET.on)metStop();stopScroll();PL.song=s;PL.seq=plSeq();if(!PL.seq.length){toast('Bài này chưa có hợp âm để chạy.');return}
  PL.idx=Math.min(Math.max(0,from??PL.cur??0),PL.seq.length-1);if(PL.idx>=PL.seq.length-1&&from==null&&PL.cur>=PL.seq.length-1)PL.idx=0;
  PL.step=0;PL.q=[];PL.startIdx=PL.idx;PL.t=actx.currentTime+.12;PL.on=true;PL.cur=PL.idx;
  clearInterval(PL.timer);PL.timer=setInterval(plTick,25);plTick();cancelAnimationFrame(PL.raf);PL.raf=requestAnimationFrame(plFrame);plBar();
@@ -656,6 +670,56 @@ let perfRT=0;addEventListener('resize',()=>{clearTimeout(perfRT);perfRT=setTimeo
 document.addEventListener('fullscreenchange',()=>setTimeout(perfFit,100));
 document.addEventListener('visibilitychange',()=>{const d=$('#perf');if(document.visibilityState==='visible'&&d&&!d.hidden&&!PERF.wl&&navigator.wakeLock)navigator.wakeLock.request('screen').then(w=>PERF.wl=w).catch(()=>{})});
 
+/* Metronome (máy đếm nhịp) để luyện tập — chạy hoàn toàn trên máy, không cần mạng */
+const MET={open:false,on:false,beat:0,sub:0,next:0,timer:0,raf:0,q:[],taps:[],gain:null};
+const metPrefs=LS.get('sh.met',{bpm:{},beats:{},div:1,snd:'click'});metPrefs.bpm=metPrefs.bpm||{};metPrefs.beats=metPrefs.beats||{};
+const MET_BEATS=[['2','2/4'],['3','3/4'],['4','4/4'],['6','6/8']];
+const MET_DIV=[['1','♩ Phách đơn'],['2','♪♪ Chia 2'],['3','♪♪♪ Chia 3'],['4','♬ Chia 4']];
+function metKey(){return cur||'_'}
+function metBpm(){const s=songs.find(x=>x.id===cur);return metPrefs.bpm[metKey()]||(s?plStyle(s).bpm:80)}
+function metBeats(){const s=songs.find(x=>x.id===cur);if(metPrefs.beats[metKey()])return metPrefs.beats[metKey()];const n=s?tagsOf(s).nhip:'';return {'2/4':2,'3/4':3,'4/4':4,'6/8':6}[n]||4}
+function tempoName(b){return b<60?'Largo (rất chậm)':b<76?'Adagio (chậm)':b<108?'Andante (vừa)':b<120?'Moderato':b<168?'Allegro (nhanh)':'Presto (rất nhanh)'}
+function metEl(){let d=$('#met');if(!d){d=document.createElement('div');d.id='met';d.hidden=true;d.setAttribute('role','region');d.setAttribute('aria-label','Metronome');document.body.appendChild(d)}return d}
+function metRender(){const d=metEl();if(!MET.open){d.hidden=true;document.body.classList.remove('met-open');return}
+ d.hidden=false;document.body.classList.add('met-open');const n=metBeats(),b=metBpm();
+ d.innerHTML='<div class="mh"><b>🥁 Metronome</b><div class="dots" aria-hidden="true">'+Array.from({length:n},(_,i)=>'<span class="dot'+(i===0?' acc':(n===6&&i===3?' mid':''))+'" data-b="'+i+'"></span>').join('')+'</div><button type="button" id="metX" aria-label="Đóng metronome">✕</button></div>'+
+ '<div class="mr"><button type="button" id="metGo" class="mgo" aria-pressed="'+MET.on+'">'+(MET.on?'■ Dừng':'▶ Bắt đầu')+'</button>'+
+ '<div class="pg" role="group" aria-label="Tốc độ"><button type="button" data-mb="-5" aria-label="Chậm hơn 5">−5</button><button type="button" data-mb="-1" aria-label="Chậm hơn 1">−</button><input id="metBpm" type="text" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" aria-label="Tốc độ, nhịp mỗi phút, từ 30 đến 260" value="'+b+'"><span style="font-size:14px">nhịp/phút</span><button type="button" data-mb="1" aria-label="Nhanh hơn 1">+</button><button type="button" data-mb="5" aria-label="Nhanh hơn 5">+5</button></div>'+
+ '<span class="tn" id="metTn">'+tempoName(b)+'</span>'+
+ '<select id="metBeats" aria-label="Số phách mỗi ô nhịp">'+MET_BEATS.map(([v,l])=>'<option value="'+v+'"'+(+v===n?' selected':'')+'>Nhịp '+l+'</option>').join('')+'</select>'+
+ '<select id="metDiv" aria-label="Chia phách">'+MET_DIV.map(([v,l])=>'<option value="'+v+'"'+(+v===metPrefs.div?' selected':'')+'>'+l+'</option>').join('')+'</select>'+
+ '<button type="button" id="metTap" aria-label="Gõ nhịp để đo tốc độ">👆 Gõ nhịp</button></div>'}
+function metClick(t,kind){const o=actx.createOscillator(),g=actx.createGain();o.type='square';o.frequency.value=kind==='acc'?1760:kind==='mid'?1320:kind==='sub'?660:1000;
+ const v=kind==='acc'?.55:kind==='mid'?.42:kind==='sub'?.16:.32;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.002);g.gain.exponentialRampToValueAtTime(.0008,t+(kind==='sub'?.025:.045));
+ o.connect(g);g.connect(MET.gain);o.start(t);o.stop(t+.06)}
+function metTick(){if(!MET.on)return;const n=metBeats(),div=metPrefs.div||1,spb=60/metBpm()/div;
+ while(MET.next<actx.currentTime+.12){const first=MET.sub===0;const kind=!first?'sub':MET.beat===0?'acc':(n===6&&MET.beat===3?'mid':'beat');metClick(MET.next,kind);
+  if(first)MET.q.push({t:MET.next,b:MET.beat});MET.next+=spb;MET.sub++;if(MET.sub>=div){MET.sub=0;MET.beat=(MET.beat+1)%n}}}
+function metFrame(){if(!MET.on)return;const now=actx.currentTime;let hit=null;while(MET.q.length&&MET.q[0].t<=now)hit=MET.q.shift();
+ if(hit){document.querySelectorAll('#met .dot').forEach(x=>x.classList.toggle('on',+x.dataset.b===hit.b))}MET.raf=requestAnimationFrame(metFrame)}
+function metStart(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();audUnlock(actx);audCheck(actx)}catch(e){toast('Thiết bị này chưa phát được âm thanh.');return}
+ if(PL.on)plStop(false);if(!MET.gain){MET.gain=actx.createGain();MET.gain.connect(actx.destination)}MET.gain.gain.value=1;
+ MET.on=true;MET.beat=0;MET.sub=0;MET.q=[];MET.next=actx.currentTime+.1;metTick();clearInterval(MET.timer);MET.timer=setInterval(metTick,25);cancelAnimationFrame(MET.raf);MET.raf=requestAnimationFrame(metFrame);metRender()}
+function metStop(){MET.on=false;clearInterval(MET.timer);cancelAnimationFrame(MET.raf);MET.q=[];if(MET.gain&&actx){const g=MET.gain;MET.gain=null;g.gain.setTargetAtTime(0,actx.currentTime,.01);setTimeout(()=>{try{g.disconnect()}catch(e){}},300)}if(!PL.on)audRelease();metRender()}
+function metSetBpm(v){v=Math.min(260,Math.max(30,Math.round(v)));metPrefs.bpm[metKey()]=v;LS.set('sh.met',metPrefs);const i=$('#metBpm');if(i&&document.activeElement!==i)i.value=v;const t=$('#metTn');if(t)t.textContent=tempoName(v)}
+function metToggle(on){MET.open=on;if(!on&&MET.on)metStop();metRender();const b=$('#metBtn');if(b)b.setAttribute('aria-pressed',on)}
+document.addEventListener('click',e=>{const t=e.target;
+ if(t.closest('#metBtn')){metToggle(!MET.open);return}
+ if(!t.closest('#met'))return;
+ if(t.closest('#metX')){metToggle(false);return}
+ if(t.closest('#metGo')){MET.on?metStop():metStart();return}
+ const mb=t.closest('[data-mb]');if(mb){metSetBpm(metBpm()+ +mb.dataset.mb);const i=$('#metBpm');if(i)i.value=metBpm();return}
+ if(t.closest('#metTap')){const now=performance.now();MET.taps=MET.taps.filter(x=>now-x<2500);MET.taps.push(now);
+  if(MET.taps.length>=2){const iv=[];for(let k=1;k<MET.taps.length;k++)iv.push(MET.taps[k]-MET.taps[k-1]);const avg=iv.slice(-4).reduce((a,b)=>a+b,0)/Math.min(4,iv.length);metSetBpm(60000/avg);const i=$('#metBpm');if(i)i.value=metBpm()}
+  else toast('Gõ tiếp vài lần theo nhịp bài hát, app sẽ tự đo tốc độ.');return}
+});
+function metBpmApply(el){const n=parseInt(String(el.value).replace(/\D/g,''),10);if(isNaN(n)){el.value=metBpm();return}metSetBpm(n);el.value=metBpm()}
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='metBpm')metBpmApply(t);
+ else if(t.id==='metBeats'){metPrefs.beats[metKey()]=+t.value;LS.set('sh.met',metPrefs);MET.beat=0;MET.sub=0;metRender()}
+ else if(t.id==='metDiv'){metPrefs.div=+t.value;LS.set('sh.met',metPrefs);MET.sub=0}});
+document.addEventListener('keydown',e=>{if(e.target.id==='metBpm'&&e.key==='Enter'){e.preventDefault();metBpmApply(e.target);e.target.blur()}});
+document.addEventListener('focusin',e=>{if(e.target.id==='metBpm')setTimeout(()=>e.target.select(),0)});
+
 const PWA=!!window.SOHOPAM_PWA||/github\.io$/.test(location.hostname);
 const MIC={rec:null,chunks:[],stream:null};
 const OFF=(window.SOHOPAM_OFFLINE&&Array.isArray(window.SOHOPAM_OFFLINE.songs))?window.SOHOPAM_OFFLINE:null;
@@ -734,12 +798,12 @@ function renderSong(){
  '<div class="grp" role="group" aria-label="Kiểu hiển thị hợp âm"><button type="button" data-mode="inline" aria-pressed="'+(view.mode==='inline')+'">Trong dòng</button><button type="button" data-mode="above" aria-pressed="'+(view.mode==='above')+'">Trên chữ</button></div>'+
  '<div class="grp" role="group" aria-label="Tự cuộn"><button type="button" id="play" aria-pressed="'+scrollOn+'">'+(scrollOn?'❚❚ Dừng':'▶ Tự cuộn')+'</button><button type="button" data-sp="-5" aria-label="Cuộn chậm hơn">−</button><span>'+scrollSpeed+'</span><button type="button" data-sp="5" aria-label="Cuộn nhanh hơn">+</button></div>'+
  (hasHz(s)?'<div class="grp" role="group" aria-label="Phiên âm"><button type="button" id="pyBtn" aria-pressed="'+!!view.py+'">拼 Pinyin: '+(view.py?'Bật':'Tắt')+'</button></div>':'')+'<div class="sp"></div><button id="edit" class="primary" type="button">✎ Sửa bài</button></div>'+
- '<article class="page"><div class="ttl"><h2>'+withPy(s,'title',()=>tx(s.title))+'</h2><div class="tb"><button type="button" id="plOpen" aria-pressed="'+plOpen+'" aria-expanded="'+plOpen+'">'+(plOpen?'✕ Đóng nghe thử':'🎵 Nghe thử')+'</button><button type="button" id="perfBtn" aria-label="Mở rộng bản nhạc toàn màn hình">⛶ Mở rộng</button></div></div><div class="tags">'+tagRow(s)+(metaRest(s.meta)?'<span class="meta">'+renderLyrics(metaRest(s.meta),'inline',k).replace(/^<div class="ln">|<\/div>$/g,'')+'</span>':'')+'</div>'+listenHtml(s)+
+ '<article class="page"><div class="ttl"><h2>'+withPy(s,'title',()=>tx(s.title))+'</h2><div class="tb"><button type="button" id="plOpen" aria-pressed="'+plOpen+'" aria-expanded="'+plOpen+'">'+(plOpen?'✕ Đóng nghe thử':'🎵 Nghe thử')+'</button><button type="button" id="perfBtn" aria-label="Mở rộng bản nhạc toàn màn hình">⛶ Mở rộng</button><button type="button" id="metBtn" aria-pressed="'+MET.open+'" aria-label="Máy đếm nhịp">🥁 Metronome</button></div></div><div class="tags">'+tagRow(s)+(metaRest(s.meta)?'<span class="meta">'+renderLyrics(metaRest(s.meta),'inline',k).replace(/^<div class="ln">|<\/div>$/g,'')+'</span>':'')+'</div>'+listenHtml(s)+
  '<div class="lyr '+view.mode+(hasHz(s)&&view.py?' hz':'')+'" style="--fs:'+view.fs+'px">'+withPy(s,'body',()=>renderLyrics(s.body,view.mode,k,true))+'</div></article>'+(plOpen?plBarHtml(s):'');
  plRebind();
 }
 function open(id,push=true){
- stopScroll();if(PL.on)plStop(true);PL.cur=0;PL.song=null;editing=null;plOpen=false;perfClose();cur=id;
+ stopScroll();if(PL.on)plStop(true);PL.cur=0;PL.song=null;editing=null;plOpen=false;perfClose();cur=id;if(MET.open)setTimeout(metRender,0);
  if(push&&location.hash.slice(1)!==id)location.hash=id||'';
  renderList();renderSong();$('#main').scrollTop=0;
 }
@@ -964,7 +1028,7 @@ async function loadFile(){try{const r=await fetch('songs.json');songs=await r.js
 
 (async()=>{
  if(OFF){const d=new Date(OFF.at||Date.now());const st=$('#status');st.hidden=false;st.innerHTML='💾 App lưu trên máy · dữ liệu ngày '+esc(d.toLocaleDateString('vi-VN'))+' · '+songs.length+' bài. Mở được không cần mạng. Sửa bài, ghi âm, nghe bản ghi, giọng Claude cần mạng: <a href="'+APP_URL+'" target="_blank" rel="noopener" data-net="Mở app qua link">🌐 Mở app qua link</a>';renderAll();$('#count').textContent=songs.length+' bài';return}
- if(PWA){const loc=LS.get('sh.local',null);if(Array.isArray(loc)&&loc.length){songs=loc;if(!LS.get('sh.patch.hz2',false)){try{const r=await fetch('songs.json',{cache:'no-store'});const nw=await r.json();['s031','s040','s120'].forEach(id=>{const n=nw.find(x=>x.id===id),i=songs.findIndex(x=>x.id===id);if(n&&i>=0){songs[i]={...songs[i],title:n.title,body:n.body,py:n.py}}});LS.set('sh.local',songs);if((nw.find(x=>x.id==='s040')||{}).py)LS.set('sh.patch.hz2',true)}catch(e){}}}else{try{const r=await fetch('songs.json');songs=await r.json();LS.set('sh.local',songs)}catch(e){}}
+ if(PWA){const loc=LS.get('sh.local',null);if(Array.isArray(loc)&&loc.length){songs=loc;if(!LS.get('sh.patch.hz2',false)){try{const r=await fetch('songs.json',{cache:'no-store'});const nw=await r.json();['s031','s040','s120'].forEach(id=>{const n=nw.find(x=>x.id===id),i=songs.findIndex(x=>x.id===id);if(n&&i>=0){songs[i]={...songs[i],title:n.title,body:n.body,py:n.py}}});LS.set('sh.local',songs);if((nw.find(x=>x.id==='s040')||{}).py)LS.set('sh.patch.hz2',true)}catch(e){}}if(!LS.get('sh.patch.s128',false)){try{const r=await fetch('songs.json',{cache:'no-store'});const nw=await r.json();const n=nw.find(x=>x.id==='s128');if(n){if(!songs.some(x=>x.id==='s128'))songs.push(n);LS.set('sh.local',songs);LS.set('sh.patch.s128',true)}}catch(e){}}}else{try{const r=await fetch('songs.json');songs=await r.json();LS.set('sh.local',songs)}catch(e){}}
   const persist=()=>setTimeout(()=>LS.set('sh.local',songs),0);col={doc:id=>({set:async()=>persist(),update:async()=>persist(),delete:async()=>persist()})};
   renderAll();$('#count').textContent=songs.length+' bài';return}
  offInit();
