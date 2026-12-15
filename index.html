@@ -256,7 +256,6 @@ header button{white-space:nowrap}header h1 svg{flex:none}@media(max-width:520px)
 <header>
  <h1><svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><ellipse cx="12" cy="21" rx="9" ry="8" fill="#c98a5a"/><ellipse cx="17" cy="14" rx="6" ry="5.5" fill="#c98a5a"/><circle cx="13" cy="19" r="2.6" fill="#2e1d19"/><rect x="18" y="3" width="3" height="14" rx="1" transform="rotate(35 19 10)" fill="#e9d6c5"/></svg>SỔ HỢP ÂM GUITAR <span style="font-weight:500;opacity:.7">· Bài hát yêu thích</span></h1>
  <div class="sp"></div>
- <button id="offBtn" type="button" hidden title="Lưu app vào máy để mở được khi không có mạng">💾 <span class="lg">Lưu app vào máy</span><span class="sm">Lưu</span></button>
  <button id="add" type="button">+ Bài mới</button>
 </header>
 <nav class="tabs" id="tabs" aria-label="Chọn mục"><button type="button" data-tab="so" aria-current="page">📖 Sổ hợp âm</button><button type="button" data-tab="met">🥁 Metronome<span class="live" hidden> ●</span></button></nav>
@@ -276,7 +275,7 @@ header button{white-space:nowrap}header h1 svg{flex:none}@media(max-width:520px)
 </div>
 </div>
 <div id="toast" role="status"><span id="tmsg"></span><button id="tundo" type="button">Hoàn tác</button></div>
-<script>window.SOHOPAM_PWA=true;window.SOHOPAM_VER="v38";</script>
+<script>window.SOHOPAM_PWA=true;window.SOHOPAM_VER="v39";</script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -1025,7 +1024,7 @@ let netStatusPrev=null;function netChange(){const s=$('#status');
  else if(netStatusPrev!==null){status(netStatusPrev);netStatusPrev=null;toast('Đã có internet trở lại.')}}
 if(!OFF){addEventListener('offline',netChange);addEventListener('online',netChange);setTimeout(netChange,0)}
 async function offInit(){let dl=null;for(let i=0;i<50&&!window.claude;i++)await new Promise(z=>setTimeout(z,200));try{dl=window.claude&&await window.claude.use('downloads')}catch(e){dl=null}if(!dl)return;
- const b=$('#offBtn');b.hidden=false;
+ const b=$('#offBtn');if(!b)return;b.hidden=false;
  b.onclick=async()=>{if(!navigator.onLine){needNet('Lưu app vào máy');return}b.disabled=true;const old=b.innerHTML;b.textContent='Đang chuẩn bị…';
   try{const [r1,r2]=await Promise.all([fetch('index.html',{cache:'no-store'}),fetch('font-inline.css')]);if(!r1.ok)throw new Error('src');
    let html=await r1.text();const font=r2.ok?await r2.text():'';
