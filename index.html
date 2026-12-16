@@ -164,7 +164,14 @@ main{overflow:auto;min-height:0;scroll-behavior:auto}
 .tabs{display:flex;gap:4px;background:var(--wood);padding:0 max(2vw,12px)}
 .tabs button{background:transparent;border:0;border-bottom:3px solid transparent;border-radius:0;color:var(--woodink);opacity:.75;min-height:44px;padding:0 14px;font-weight:700;font-size:15px}
 .tabs button[aria-current=page]{opacity:1;border-bottom-color:#ffb07a}.tabs .live{color:#ff7a59}
-body.tab-met #cols{display:none}body.tab-met #add,body.tab-met #offBtn{display:none!important}
+body.tab-met #cols,body.tab-data #cols{display:none}body.tab-met #add,body.tab-data #add{display:none!important}
+.tabs{align-items:center}.tabs .syn{margin-left:auto;font-size:12px;color:var(--woodink);opacity:.8;white-space:nowrap;padding-left:8px}
+#dataPage{overflow:auto;padding:clamp(16px,4vw,40px) max(4vw,16px) 60px}#dataPage[hidden]{display:none}
+.dp{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:16px}.dp h2{margin:0;font-size:24px}.dp .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.dp .card h3{margin:0 0 8px;font-size:17px}.dp .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.dp button{min-height:46px;border-radius:12px;padding:0 16px}
+.dp .bk{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line)}.dp .bk span{flex:1;min-width:180px}
+.hist{margin-top:8px}.hist .hi{border-top:1px solid var(--line);padding:8px 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center}.hist .hi span{flex:1;min-width:200px;font-size:14px}.hist .hi small{color:#8a7a70;display:block}
+@media(max-width:520px){.tabs .syn{display:none}.dp .row button{flex:1}}
 #metPage{flex:1;overflow:auto;padding:clamp(16px,4vw,40px) max(4vw,16px) 40px;display:flex;justify-content:center}
 #metPage[hidden]{display:none}.mp{width:100%;max-width:720px;display:flex;flex-direction:column;align-items:center;gap:18px;text-align:center}
 .mp .big{width:min(52vw,240px);height:min(52vw,240px);border-radius:50%;border:6px solid var(--line);display:grid;place-items:center;font-size:min(26vw,120px);font-weight:800;color:var(--ink);transition:transform .06s,background .06s}
@@ -258,8 +265,9 @@ header button{white-space:nowrap}header h1 svg{flex:none}@media(max-width:520px)
  <div class="sp"></div>
  <button id="add" type="button">+ Bài mới</button>
 </header>
-<nav class="tabs" id="tabs" aria-label="Chọn mục"><button type="button" data-tab="so" aria-current="page">📖 Sổ hợp âm</button><button type="button" data-tab="met">🥁 Metronome<span class="live" hidden> ●</span></button></nav>
+<nav class="tabs" id="tabs" aria-label="Chọn mục"><button type="button" data-tab="so" aria-current="page">📖 Sổ hợp âm</button><button type="button" data-tab="met">🥁 Metronome<span class="live" hidden> ●</span></button><button type="button" data-tab="data">🗂 Dữ liệu</button><span class="syn" id="syn" aria-live="polite"></span></nav>
 <section id="metPage" hidden aria-label="Metronome"></section>
+<section id="dataPage" hidden aria-label="Dữ liệu"></section>
 <div class="cols" id="cols">
  <aside>
   <div class="tools">
@@ -275,7 +283,7 @@ header button{white-space:nowrap}header h1 svg{flex:none}@media(max-width:520px)
 </div>
 </div>
 <div id="toast" role="status"><span id="tmsg"></span><button id="tundo" type="button">Hoàn tác</button></div>
-<script>window.SOHOPAM_PWA=true;window.SOHOPAM_VER="v39";</script>
+<script>window.SOHOPAM_PWA=true;window.SOHOPAM_VER="v40";</script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -710,9 +718,9 @@ function metStart(){try{actx=actx||new (window.AudioContext||window.webkitAudioC
  MET.on=true;MET.beat=0;MET.sub=0;MET.q=[];MET.next=actx.currentTime+.1;metTick();clearInterval(MET.timer);MET.timer=setInterval(metTick,25);cancelAnimationFrame(MET.raf);MET.raf=requestAnimationFrame(metFrame);metRender()}
 function metStop(){MET.on=false;clearInterval(MET.timer);cancelAnimationFrame(MET.raf);MET.q=[];if(MET.gain&&actx){const g=MET.gain;MET.gain=null;g.gain.setTargetAtTime(0,actx.currentTime,.01);setTimeout(()=>{try{g.disconnect()}catch(e){}},300)}if(!PL.on)audRelease();metRender()}
 function metSetBpm(v){v=Math.min(260,Math.max(30,Math.round(v)));metPrefs.bpm[metKey()]=v;LS.set('sh.met',metPrefs);const i=$('#metBpm');if(i&&document.activeElement!==i)i.value=v;const rg=$('#metRange');if(rg&&document.activeElement!==rg)rg.value=v;const t=$('#metTn');if(t)t.textContent=tempoName(v)}
-function setTab(t){MET.open=t==='met';document.body.classList.toggle('tab-met',MET.open);document.querySelectorAll('#tabs [data-tab]').forEach(b=>{if(b.dataset.tab===t)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});LS.set('sh.tab',t);metRender()}
+function setTab(t){MET.open=t==='met';document.body.classList.toggle('tab-met',MET.open);document.body.classList.toggle('tab-data',t==='data');const dp=$('#dataPage');if(dp){dp.hidden=t!=='data';if(t==='data')dataRender()}document.querySelectorAll('#tabs [data-tab]').forEach(b=>{if(b.dataset.tab===t)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});LS.set('sh.tab',t);metRender()}
 document.addEventListener('click',e=>{const b=e.target.closest('#tabs [data-tab]');if(b)setTab(b.dataset.tab)});
-setTimeout(()=>{if(LS.get('sh.tab','so')==='met'&&!location.hash.slice(1))setTab('met')},0);
+setTimeout(()=>{const t=LS.get('sh.tab','so');if(t!=='so'&&!location.hash.slice(1))setTab(t)},0);
 document.addEventListener('input',e=>{if(e.target.id==='metRange'){metSetBpm(+e.target.value);const i=$('#metBpm');if(i)i.value=metBpm()}});
 document.addEventListener('keydown',e=>{if(MET.open&&e.code==='Space'&&!/INPUT|SELECT|TEXTAREA|BUTTON/.test(e.target.tagName)){e.preventDefault();MET.on?metStop():metStart()}});
 document.addEventListener('click',e=>{const t=e.target;
@@ -729,6 +737,66 @@ document.addEventListener('change',e=>{const t=e.target;if(t.id==='metBpm')metBp
  else if(t.id==='metDiv'){metPrefs.div=+t.value;LS.set('sh.met',metPrefs);MET.sub=0}});
 document.addEventListener('keydown',e=>{if(e.target.id==='metBpm'&&e.key==='Enter'){e.preventDefault();metBpmApply(e.target);e.target.blur()}});
 document.addEventListener('focusin',e=>{if(e.target.id==='metBpm')setTimeout(()=>e.target.select(),0)});
+
+/* ===== An toàn dữ liệu (v40): không bao giờ ghi đè mất bản cũ ===== */
+const APPV='v40';let lastSync=0;
+function stripId(x){const {id,...d}=x||{};return d}
+function sameSong(a,b){return a&&b&&(a.title||'')===(b.title||'')&&(a.meta||'')===(b.meta||'')&&(a.body||'')===(b.body||'')&&JSON.stringify(tagsOf(a))===JSON.stringify(tagsOf(b))&&(a.nghe||'')===(b.nghe||'')&&((a.ngheFile||{}).id||'')===((b.ngheFile||{}).id||'')}
+async function archive(id,old,why){if(!old||!id)return;const at=Date.now();old=stripId(old);
+ if(PWA){const h=LS.get('sh.hist',[]);h.push({id,at,why,data:old});while(h.length>300)h.shift();try{LS.set('sh.hist',h)}catch(e){h.splice(0,100);LS.set('sh.hist',h)}return}
+ if(!db)return;try{await db.doc('hist/'+id+'_'+at).set({songId:id,at,why,data:old})}catch(e){}}
+async function histList(id){if(PWA)return LS.get('sh.hist',[]).filter(x=>x.id===id).sort((a,b)=>b.at-a.at).slice(0,30);
+ if(!db)return null;try{const q=await db.collection('hist').where('songId','==',id).get();return q.docs.map(d=>d.data()).sort((a,b)=>b.at-a.at).slice(0,30)}catch(e){return null}}
+async function writeSong(id,data){if(PWA){const i=songs.findIndex(x=>x.id===id);const n={id,...data};i<0?songs.push(n):songs[i]=n;LS.set('sh.local',songs);return}
+ await col.doc(id).set(data);const i=songs.findIndex(x=>x.id===id);const n={id,...data};i<0?songs.push(n):songs[i]=n}
+function fmtT(t){const d=new Date(t);return d.toLocaleDateString('vi-VN')+' '+d.toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})}
+function synShow(){const e=$('#syn');if(!e)return;e.textContent=APPV+' · '+(PWA?'📱 Lưu trên máy này':OFF?'💾 Bản lưu trên máy':(!db?'⚠️ Chưa kết nối tài khoản':(navigator.onLine?'☁️ Đã đồng bộ tài khoản'+(lastSync?' '+new Date(lastSync).toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'}):''):'📴 Mất mạng, chưa đồng bộ')))}
+addEventListener('online',synShow);addEventListener('offline',synShow);
+function dayKey(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+let bkDone=false;
+async function dailyBackup(){if(bkDone||!songs.length)return;bkDone=true;const k=dayKey();const list=songs.map(x=>({...x}));
+ if(PWA){const b=LS.get('sh.bk',{});if(!b[k]){b[k]={at:Date.now(),songs:list};const ks=Object.keys(b).sort();while(ks.length>3)delete b[ks.shift()];try{LS.set('sh.bk',b)}catch(e){}}return}
+ if(!db||!canWrite)return;try{const r=await db.doc('backup/'+k).get();if(!r.exists)await db.doc('backup/'+k).set({at:Date.now(),count:list.length,songs:list})}catch(e){}}
+async function backupList(){if(PWA){const b=LS.get('sh.bk',{});return Object.keys(b).sort().reverse().map(k=>({k,at:b[k].at,count:b[k].songs.length}))}
+ if(!db)return null;try{const q=await db.collection('backup').get();return q.docs.map(d=>({k:d.id,at:d.data().at,count:d.data().count})).sort((a,b)=>b.k<a.k?-1:1).slice(0,30)}catch(e){return null}}
+async function backupGet(k){if(PWA){const b=LS.get('sh.bk',{});return b[k]?b[k].songs:null}try{const r=await db.doc('backup/'+k).get();return r.exists?r.data().songs:null}catch(e){return null}}
+async function mergeIn(list,why){let add=0,upd=0,keep=0,same=0;
+ for(const n of list){if(!n||!n.id)continue;const cur=songs.find(x=>x.id===n.id);const d=stripId(n);
+  if(!cur){await writeSong(n.id,{...d,updatedAt:d.updatedAt||Date.now()});add++}
+  else if(sameSong(cur,d))same++;
+  else if((d.updatedAt||0)>(cur.updatedAt||0)){await archive(n.id,cur,why+' (bản cũ hơn)');await writeSong(n.id,{...d});upd++}
+  else{await archive(n.id,d,why+' (bản nhập cũ hơn, chưa dùng)');keep++}
+  if(!PWA)await new Promise(z=>setTimeout(z,80))}
+ renderAll();return {add,upd,keep,same}}
+async function restoreBackup(k){if(!PWA&&!col){toast('Chưa kết nối được tài khoản.');return}const list=await backupGet(k);if(!list){toast('Không đọc được bản sao lưu này.');return}let n=0;
+ for(const b of list){const cur=songs.find(x=>x.id===b.id);const d=stripId(b);if(cur&&sameSong(cur,d))continue;if(cur)await archive(b.id,cur,'trước khi khôi phục bản '+k);await writeSong(b.id,{...d,updatedAt:Date.now()});n++;if(!PWA)await new Promise(z=>setTimeout(z,80))}
+ renderAll();toast(n?'Đã khôi phục '+n+' bài về bản ngày '+k+'. Bản đang dùng trước đó đã cất trong “🕘 Bản cũ” của từng bài.':'Dữ liệu hiện tại đã giống bản ngày '+k+'.')}
+function exportData(){const data=JSON.stringify({app:'so-hop-am-guitar',ver:APPV,at:Date.now(),from:PWA?'ban-cai':'claude',songs:songs.map(x=>({...x}))},null,1);const fn='so-hop-am-'+dayKey()+'.json';
+ if(PWA||!window.claude){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);toast('Đã xuất '+songs.length+' bài ra file '+fn+'.');return}
+ (async()=>{let dl=null;try{dl=await window.claude.use('downloads')}catch(e){}if(!dl){toast('Máy này chưa lưu file được.');return}try{await dl.save({filename:fn,data});toast('Đã xuất '+songs.length+' bài ra file '+fn+'.')}catch(e){toast(e&&e.code==='declined'?'Đã hủy.':'Chưa lưu được file, anh thử lại nhé.')}})()}
+async function importFile(f){if(!PWA&&!col){toast('Chưa kết nối được tài khoản, chưa nhập được.');return}if(!PWA&&!canWrite){toast('Tài khoản này chỉ được xem.');return}if(!PWA&&!navigator.onLine){needNet('Nhập dữ liệu');return}
+ let j;try{j=JSON.parse(await f.text())}catch(e){toast('File này không đọc được.');return}const list=Array.isArray(j)?j:(j&&j.songs);if(!Array.isArray(list)){toast('File này không phải dữ liệu Sổ hợp âm.');return}
+ toast('Đang gộp '+list.length+' bài…');const r=await mergeIn(list,'nhập file '+(f.name||''));
+ toast('Đã gộp xong: thêm '+r.add+' bài, cập nhật '+r.upd+' bài mới hơn, '+r.same+' bài giống nhau'+(r.keep?', '+r.keep+' bài trong file cũ hơn (đã cất vào “🕘 Bản cũ”)':'')+'.');dataRender()}
+let bkArm='',bkArmT=0;
+async function dataRender(){const d=$('#dataPage');if(!d||d.hidden)return;
+ const where=PWA?'<p>📱 <b>Dữ liệu lưu trên máy này</b> (app cài từ GitHub). Máy khác và bản trên Claude <b>không tự thấy</b> các bài anh sửa ở đây. Muốn chuyển sang máy khác hoặc lên tài khoản Claude: bấm <b>Xuất dữ liệu ra file</b>, rồi ở nơi kia bấm <b>Nhập dữ liệu từ file</b>. App không bao giờ tự ghi đè bài anh đã sửa.</p>'
+  :'<p>☁️ <b>Dữ liệu lưu trên tài khoản Claude của anh.</b> Mở link app ở máy nào (đăng nhập cùng tài khoản) cũng thấy chung một dữ liệu. Mỗi lần sửa, xóa hay khôi phục, bản cũ đều được cất lại trong “🕘 Bản cũ” của từng bài; mỗi ngày app tự sao lưu toàn bộ một lần.</p>';
+ d.innerHTML='<div class="dp"><h2>🗂 Dữ liệu</h2><div class="card"><h3>Dữ liệu đang lưu ở đâu</h3>'+where+'<p style="font-size:13px;color:#8a7a70">Phiên bản app: '+APPV+' · '+songs.length+' bài'+(lastSync&&!PWA?' · đồng bộ lần cuối '+fmtT(lastSync):'')+'</p></div>'+
+ '<div class="card"><h3>Chuyển dữ liệu giữa bản cài và bản trên Claude</h3><p>Gộp theo từng bài: bài nào mới hơn thì dùng, bản cũ hơn vẫn được cất lại, không mất gì.</p><div class="row"><button type="button" id="dExp">📤 Xuất dữ liệu ra file</button><label class="btn" style="display:inline-flex;align-items:center;gap:6px;min-height:46px;border:1px solid var(--line);border-radius:12px;padding:0 16px;cursor:pointer">📥 Nhập dữ liệu từ file<input type="file" id="dImp" accept=".json,application/json" hidden></label></div></div>'+
+ '<div class="card"><h3>Bản sao lưu tự động hằng ngày</h3><div id="dBk">Đang tải…</div></div></div>';
+ const l=await backupList();const b=$('#dBk');if(!b)return;
+ if(l===null){b.textContent=navigator.onLine?'Chưa đọc được danh sách sao lưu.':'Cần kết nối internet để xem bản sao lưu.';return}
+ b.innerHTML=l.length?l.map(x=>'<div class="bk"><span>Ngày '+esc(x.k)+' · '+x.count+' bài'+(x.at?' · lúc '+esc(new Date(x.at).toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})):'')+'</span><button type="button" data-rb="'+esc(x.k)+'">Khôi phục về ngày này</button></div>').join(''):'<p>Chưa có bản sao lưu nào (app sẽ tự tạo khi mở).</p>'}
+document.addEventListener('click',async e=>{const t=e.target;if(t.closest('#dExp')){exportData();return}
+ const rb=t.closest('[data-rb]');if(rb){const k=rb.dataset.rb;if(!PWA&&!navigator.onLine){needNet('Khôi phục');return}if(bkArm!==k||Date.now()-bkArmT>5000){bkArm=k;bkArmT=Date.now();rb.textContent='Bấm lần nữa để khôi phục';return}bkArm='';rb.disabled=true;rb.textContent='Đang khôi phục…';await restoreBackup(k);dataRender()}});
+document.addEventListener('change',e=>{if(e.target.id==='dImp'&&e.target.files[0]){importFile(e.target.files[0]);e.target.value=''}});
+/* Bản cũ của từng bài (trong trang Sửa bài) */
+document.addEventListener('click',async e=>{const b=e.target.closest('#hBtn');if(!b||!editing)return;const box=$('#hL');box.textContent='Đang tải…';
+ const l=await histList(editing.id);if(l===null){box.textContent=navigator.onLine?'Chưa đọc được bản cũ, anh thử lại nhé.':'Cần kết nối internet để xem bản cũ.';return}
+ HIST=l;box.innerHTML=l.length?l.map((x,i)=>'<div class="hi"><span>'+esc(fmtT(x.at))+' · '+esc(x.why||'')+'<small>'+esc((x.data&&x.data.title)||'')+' — '+esc(String((x.data&&x.data.body)||'').replace(/\[[^\]]*\]/g,'').split('\n').find(z=>z.trim())||'').slice(0,60)+'…</small></span><button type="button" data-hu="'+i+'">Dùng bản này</button></div>').join(''):'<p class="hint">Bài này chưa có bản cũ nào được cất.</p>'});
+let HIST=[];document.addEventListener('click',e=>{const b=e.target.closest('[data-hu]');if(!b||!editing)return;const x=HIST[+b.dataset.hu];if(!x||!x.data)return;
+ $('#fT').value=x.data.title||'';$('#fM').value=metaRest(x.data.meta||'');$('#fB').value=x.data.body||'';$('#fB').dispatchEvent(new Event('input'));$('#fT').dispatchEvent(new Event('input'));toast('Đã đưa bản lúc '+fmtT(x.at)+' vào ô sửa. Anh xem lại rồi bấm “Lưu” để dùng (bản hiện tại sẽ được cất lại).')});
 
 const PWA=!!window.SOHOPAM_PWA||/github\.io$/.test(location.hostname);
 const MIC={rec:null,chunks:[],stream:null};
@@ -786,7 +854,7 @@ async function saveRec(file){
  const a=await getAssets();if(!a){toast('Tài khoản này không tải file lên được.');return}
  toast(PWA?'Đang lưu bản ghi…':'Đang tải bản ghi lên…');
  try{const r=await a.upload(file);const nf={id:r.id,name:file.name,type:r.contentType||file.type};const {id,...data}=s;data.ngheFile=nf;data.updatedAt=Date.now();
-  await col.doc(s.id).set(data);s.ngheFile=nf;s.updatedAt=data.updatedAt;if(cur===s.id)renderSong();toast('Đã lưu bản ghi cho “'+s.title+'”.')}
+  await archive(s.id,s,'trước khi thêm bản ghi');await col.doc(s.id).set(data);s.ngheFile=nf;s.updatedAt=data.updatedAt;if(cur===s.id)renderSong();toast('Đã lưu bản ghi cho “'+s.title+'”.')}
  catch(err){toast(err&&err.code==='invalid_argument'?'Tài khoản này chỉ được xem, không được sửa.':'Chưa tải lên được bản ghi này'+(err&&err.message?' ('+err.message+')':'')+'. Anh thử quay bằng chế độ video rồi tải lên nhé.')}}
 document.addEventListener('click',async e=>{if(!e.target.closest('#vMic'))return;
  if(MIC.rec){MIC.rec.stop();return}
@@ -846,7 +914,7 @@ function editor(s){
  '<button type="button" class="primary" id="iGo">Chèn vào chỗ con trỏ</button></div></div>'+
  '<div class="il">Hợp âm đã dùng trong bài (bấm để chèn nhanh)</div><div class="chips" id="iU"></div></details>'+
  '<div class="f"><label for="fB">Lời và hợp âm</label><textarea id="fB" spellcheck="false">'+esc(e.body)+'</textarea>'+
- '<p class="hint">Đặt hợp âm trong ngoặc vuông ngay trước chữ: Bao ngày mẹ [Am]ngóng. Muốn tô đỏ hợp âm thì thêm dấu sao: [*F]. Để trống một dòng giữa các đoạn.</p></div></div>'+
+ '<p class="hint">Đặt hợp âm trong ngoặc vuông ngay trước chữ: Bao ngày mẹ [Am]ngóng. Muốn tô đỏ hợp âm thì thêm dấu sao: [*F]. Để trống một dòng giữa các đoạn.</p></div>'+(e.isNew?'':'<div class="f"><button type="button" id="hBtn">🕘 Bản cũ của bài này</button><div class="hist" id="hL"></div></div>')+'</div>'+
  '<div class="prev" aria-label="Xem trước"><h3 id="pT"></h3><div class="tags"><span id="pG" style="display:contents"></span><span class="meta" id="pM"></span></div><div class="lyr inline" id="pB"></div></div></div>';
  const pv=()=>{$('#pT').textContent=up($('#fT').value)||'(CHƯA CÓ TÊN)';$('#pG').innerHTML=tagRow(e);const m=$('#fM').value;$('#pM').style.display=m?'':'none';$('#pM').innerHTML=renderLyrics(m,'inline',0).replace(/^<div class="ln">|<\/div>$/g,'');$('#pB').innerHTML=renderLyrics($('#fB').value,'inline',0)};
  ['#fT','#fM','#fB'].forEach(i=>$(i).addEventListener('input',pv));$('#fB').addEventListener('input',renderIns);renderIns();renderTP=()=>{$('#tp').innerHTML=Object.entries(TAGS).map(([k,d])=>{const v=tagVals(e,k);return '<fieldset class="tagpick"><legend>'+d.label+'</legend><p class="hint">'+(d.multi?'Chọn một hoặc nhiều, hoặc để trống.':'Chọn một, bấm lại để bỏ chọn.')+'</p><div class="chips">'+d.opts.map(o=>'<button class="chip" type="button" data-tk="'+k+'" data-tv="'+esc(o)+'" aria-pressed="'+v.includes(o)+'">'+esc(o)+'</button>').join('')+'</div></fieldset>'}).join('')+'<fieldset class="tagpick"><legend>Đánh dấu</legend><p class="hint">Bài có trong danh sách biểu diễn (không phải thể loại).</p><div class="chips"><button class="chip" type="button" id="bdTog" aria-pressed="'+!!e.tags.bd+'">🎤 Biểu diễn</button></div></fieldset>';pv()};renderTP();
@@ -858,7 +926,11 @@ async function save(){
  if($('#fL').value.trim()&&!data.nghe){toast('Link nghe phải bắt đầu bằng https://');return}
  if(!col){toast('Chưa kết nối được kho dữ liệu, chưa lưu được.');return}
  $('#save').disabled=true;$('#save').textContent='Đang lưu…';
- try{await col.doc(e.id).set(data);const i=songs.findIndex(x=>x.id===e.id);const n={id:e.id,...data};i<0?songs.push(n):songs[i]=n;editing=null;open(e.id);toast('Đã lưu “'+data.title+'”.')}
+ let prev=songs.find(x=>x.id===e.id),elsewhere=false;
+ if(!PWA&&!e.isNew){try{const r=await col.doc(e.id).get();if(r.exists){const rd=r.data();if(!sameSong(rd,e))elsewhere=true;prev=rd}}
+  catch(err){$('#save').disabled=false;$('#save').textContent='Lưu';toast('Chưa đọc được bản trên tài khoản nên chưa lưu, để tránh ghi đè. Anh thử lại nhé.');return}}
+ try{if(prev&&!e.isNew&&!sameSong(prev,data))await archive(e.id,prev,elsewhere?'bản sửa ở máy khác (trước khi anh lưu)':'trước khi sửa');
+  await writeSong(e.id,data);editing=null;open(e.id);toast(elsewhere?'Đã lưu. Lưu ý: bài này vừa được sửa ở máy khác; bản đó đã được cất trong “🕘 Bản cũ” (mở Sửa bài để xem).':'Đã lưu “'+data.title+'”.')}
  catch(err){$('#save').disabled=false;$('#save').textContent='Lưu';toast(err&&err.code==='invalid_argument'?'Tài khoản này chỉ được xem, không được sửa.':'Lưu chưa được, vui lòng thử lại.')}
 }
 let delArm=0,renderTP=()=>{};
@@ -879,7 +951,7 @@ async function del(){
  const e=editing;const btn=$('#del');
  if(Date.now()-delArm>4000){delArm=Date.now();btn.textContent='Bấm lần nữa để xóa';return}
  const old=songs.find(x=>x.id===e.id);
- try{await col.doc(e.id).delete();songs=songs.filter(x=>x.id!==e.id);editing=null;open(null);
+ try{await archive(e.id,old,'trước khi xóa');await col.doc(e.id).delete();songs=songs.filter(x=>x.id!==e.id);editing=null;open(null);
   toast('Đã xóa “'+old.title+'”.',async()=>{const {id,...d}=old;await col.doc(id).set(d);songs.push(old);open(id)})}
  catch(err){toast('Xóa chưa được, vui lòng thử lại.')}
 }
@@ -918,7 +990,7 @@ document.addEventListener('click',ev=>{
 $('#q').addEventListener('input',e=>{q=e.target.value;renderList()});
 document.addEventListener('change',e=>{if(e.target.id==='iS'){INS.s=e.target.checked;renderIns();return}if(e.target.id==='iB'){INS.b=e.target.value;renderIns();return}const k=e.target.dataset&&e.target.dataset.f;if(!k)return;filt[k]=e.target.value;LS.set('sh.filt',filt);renderBeats();renderList()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&scrollOn){stopScroll();renderSong()}});
-window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h&&MET.open)setTab('so');if(h!==cur&&!editing)open(h||null,false)});
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h&&LS.get('sh.tab','so')!=='so')setTab('so');if(h!==cur&&!editing)open(h||null,false)});
 
 cur=location.hash.slice(1)||null;
 renderAll();
@@ -1038,22 +1110,22 @@ async function loadFile(){try{const r=await fetch('songs.json');songs=await r.js
 
 (async()=>{
  if(OFF){const d=new Date(OFF.at||Date.now());const st=$('#status');st.hidden=false;st.innerHTML='💾 App lưu trên máy · dữ liệu ngày '+esc(d.toLocaleDateString('vi-VN'))+' · '+songs.length+' bài. Mở được không cần mạng. Sửa bài, ghi âm, nghe bản ghi, giọng Claude cần mạng: <a href="'+APP_URL+'" target="_blank" rel="noopener" data-net="Mở app qua link">🌐 Mở app qua link</a>';renderAll();$('#count').textContent=songs.length+' bài';return}
- if(PWA){const loc=LS.get('sh.local',null);if(Array.isArray(loc)&&loc.length){songs=loc;if(!LS.get('sh.patch.hz2',false)){try{const r=await fetch('songs.json',{cache:'no-store'});const nw=await r.json();['s031','s040','s120'].forEach(id=>{const n=nw.find(x=>x.id===id),i=songs.findIndex(x=>x.id===id);if(n&&i>=0){songs[i]={...songs[i],title:n.title,body:n.body,py:n.py}}});LS.set('sh.local',songs);if((nw.find(x=>x.id==='s040')||{}).py)LS.set('sh.patch.hz2',true)}catch(e){}}if(!LS.get('sh.patch.s128b',false)){try{const r=await fetch('songs.json',{cache:'no-store'});const nw=await r.json();const n=nw.find(x=>x.id==='s128');const i=songs.findIndex(x=>x.id==='s128');if(n&&n.py&&n.py.body){if(i<0)songs.push(n);else if(!/[\u4e00-\u9fff]/.test(songs[i].body||'')||songs[i].body.replace(/\[[^\]]*\]/g,'')===n.body.replace(/\[[^\]]*\]/g,''))songs[i]={...songs[i],body:n.body,py:n.py};LS.set('sh.local',songs);LS.set('sh.patch.s128b',true);LS.set('sh.patch.s128',true)}}catch(e){}}if(!LS.get('sh.patch.s128',false)){try{const r=await fetch('songs.json',{cache:'no-store'});const nw=await r.json();const n=nw.find(x=>x.id==='s128');if(n){if(!songs.some(x=>x.id==='s128'))songs.push(n);LS.set('sh.local',songs);LS.set('sh.patch.s128',true)}}catch(e){}}}else{try{const r=await fetch('songs.json');songs=await r.json();LS.set('sh.local',songs)}catch(e){}}
+ if(PWA){try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}const loc=LS.get('sh.local',null);if(Array.isArray(loc)&&loc.length){songs=loc;if(!LS.get('sh.patch.hz2',false)){try{const r=await fetch('songs.json',{cache:'no-store'});const nw=await r.json();for(const id of ['s031','s040','s120']){const n=nw.find(x=>x.id===id),i=songs.findIndex(x=>x.id===id);if(n&&i>=0&&(songs[i].updatedAt||0)<1796890000000&&!sameSong(songs[i],n)){await archive(id,songs[i],'trước khi cập nhật bài tiếng Trung');songs[i]={...songs[i],title:n.title,body:n.body,py:n.py}}}LS.set('sh.local',songs);if((nw.find(x=>x.id==='s040')||{}).py)LS.set('sh.patch.hz2',true)}catch(e){}}if(!LS.get('sh.patch.s128b',false)){try{const r=await fetch('songs.json',{cache:'no-store'});const nw=await r.json();const n=nw.find(x=>x.id==='s128');const i=songs.findIndex(x=>x.id==='s128');if(n&&n.py&&n.py.body){if(i<0)songs.push(n);else if(!/[\u4e00-\u9fff]/.test(songs[i].body||'')||songs[i].body.replace(/\[[^\]]*\]/g,'')===n.body.replace(/\[[^\]]*\]/g,'')){if(!sameSong(songs[i],n))await archive('s128',songs[i],'trước khi thêm hợp âm');songs[i]={...songs[i],body:n.body,py:n.py}}LS.set('sh.local',songs);LS.set('sh.patch.s128b',true);LS.set('sh.patch.s128',true)}}catch(e){}}if(!LS.get('sh.patch.s128',false)){try{const r=await fetch('songs.json',{cache:'no-store'});const nw=await r.json();const n=nw.find(x=>x.id==='s128');if(n){if(!songs.some(x=>x.id==='s128'))songs.push(n);LS.set('sh.local',songs);LS.set('sh.patch.s128',true)}}catch(e){}}}else{try{const r=await fetch('songs.json');songs=await r.json();LS.set('sh.local',songs);['sh.patch.hz1','sh.patch.hz2','sh.patch.s128','sh.patch.s128b'].forEach(k=>LS.set(k,true))}catch(e){}}
   const persist=()=>setTimeout(()=>LS.set('sh.local',songs),0);col={doc:id=>({set:async()=>persist(),update:async()=>persist(),delete:async()=>persist()})};
-  renderAll();$('#count').textContent=songs.length+' bài';return}
+  renderAll();$('#count').textContent=songs.length+' bài';synShow();setTimeout(dailyBackup,1500);return}
  offInit();
  try{db=window.claude&&await window.claude.use('db')}catch(e){db=null}
- if(!db){status(songs.length?'Không kết nối được kho dữ liệu. Đang hiện bản lưu trên máy này (chỉ xem).':'Không kết nối được kho dữ liệu. Đang hiện bản gốc (chỉ xem).');if(!songs.length)await loadFile();$('#count').textContent=songs.length+' bài';return}
+ synShow();if(!db){synShow();status(songs.length?'Không kết nối được kho dữ liệu. Đang hiện bản lưu trên máy này (chỉ xem).':'Không kết nối được kho dữ liệu. Đang hiện bản gốc (chỉ xem).');if(!songs.length)await loadFile();$('#count').textContent=songs.length+' bài';return}
  col=db.collection('songs');
  const timer=setTimeout(()=>status('Chưa tải được dữ liệu mới, danh sách có thể chưa cập nhật.'),10000);
  col.onSnapshot(snap=>{
-  if(!snap.metadata.fromCache){clearTimeout(timer);status('')}
+  if(!snap.metadata.fromCache){clearTimeout(timer);status('');lastSync=Date.now();synShow();setTimeout(dailyBackup,3000)}
   songs=snap.docs.map(d=>({id:d.id,...d.data()}));
   LS.set('sh.cache',songs);
   renderAll();
   if(!snap.metadata.fromCache&&snap.empty)seed(false);
   else if(!snap.metadata.fromCache&&!seeding)migrate();
- },err=>{clearTimeout(timer);status('Mất kết nối kho dữ liệu. Đang hiện bản lưu trên máy này.')});
+ },err=>{clearTimeout(timer);status('Mất kết nối kho dữ liệu. Đang hiện bản lưu trên máy này (chỉ xem, chưa lưu được).');synShow()});
 })();
 }
 </script>
