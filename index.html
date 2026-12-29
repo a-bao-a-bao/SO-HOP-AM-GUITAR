@@ -287,7 +287,7 @@ header button{white-space:nowrap}header h1 svg{flex:none}@media(max-width:520px)
 </div>
 </div>
 <div id="toast" role="status"><span id="tmsg"></span><button id="tundo" type="button">Hoàn tác</button></div>
-<script>window.SOHOPAM_PWA=true;window.SOHOPAM_VER="v41";</script>
+<script>window.SOHOPAM_PWA=true;window.SOHOPAM_VER="v42";</script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -743,7 +743,7 @@ document.addEventListener('keydown',e=>{if(e.target.id==='metBpm'&&e.key==='Ente
 document.addEventListener('focusin',e=>{if(e.target.id==='metBpm')setTimeout(()=>e.target.select(),0)});
 
 /* ===== An toàn dữ liệu (v40): không bao giờ ghi đè mất bản cũ ===== */
-const APPV='v41';let lastSync=0;
+const APPV='v42';let lastSync=0;
 function stripId(x){const {id,...d}=x||{};return d}
 function sameSong(a,b){return a&&b&&(a.title||'')===(b.title||'')&&(a.meta||'')===(b.meta||'')&&(a.body||'')===(b.body||'')&&JSON.stringify(tagsOf(a))===JSON.stringify(tagsOf(b))&&(a.nghe||'')===(b.nghe||'')&&((a.ngheFile||{}).id||'')===((b.ngheFile||{}).id||'')}
 async function archive(id,old,why){if(!old||!id)return;const at=Date.now();old=stripId(old);
@@ -879,7 +879,7 @@ function renderSong(){
  '<div class="grp" role="group" aria-label="Cỡ chữ"><button type="button" data-fs="-1" aria-label="Chữ nhỏ hơn">A−</button><span>'+view.fs+'</span><button type="button" data-fs="1" aria-label="Chữ to hơn">A+</button></div>'+
  '<div class="grp" role="group" aria-label="Kiểu hiển thị hợp âm"><button type="button" data-mode="inline" aria-pressed="'+(view.mode==='inline')+'">Trong dòng</button><button type="button" data-mode="above" aria-pressed="'+(view.mode==='above')+'">Trên chữ</button></div>'+
  '<div class="grp" role="group" aria-label="Tự cuộn"><button type="button" id="play" aria-pressed="'+scrollOn+'">'+(scrollOn?'❚❚ Dừng':'▶ Tự cuộn')+'</button><button type="button" data-sp="-5" aria-label="Cuộn chậm hơn">−</button><span>'+scrollSpeed+'</span><button type="button" data-sp="5" aria-label="Cuộn nhanh hơn">+</button></div>'+
- (hasHz(s)?'<div class="grp" role="group" aria-label="Phiên âm"><button type="button" id="pyBtn" aria-pressed="'+!!view.py+'">拼 Pinyin: '+(view.py?'Bật':'Tắt')+'</button></div>':'')+'<div class="sp"></div><button id="edit" class="primary" type="button">✎ Sửa bài</button></div>'+
+ (hasHz(s)?'<div class="grp" role="group" aria-label="Phiên âm"><button type="button" id="pyBtn" aria-pressed="'+!!view.py+'">拼 Pinyin: '+(view.py?'Bật':'Tắt')+'</button></div>':'')+'<div class="sp"></div><button id="copyBtn" type="button" title="Sao chép thành một bài mới">⧉ Sao chép bài</button><button id="edit" class="primary" type="button">✎ Sửa bài</button></div>'+
  '<article class="page"><div class="ttl"><h2>'+withPy(s,'title',()=>tx(s.title))+'</h2><div class="tb"><button type="button" id="plOpen" aria-pressed="'+plOpen+'" aria-expanded="'+plOpen+'">'+(plOpen?'✕ Đóng nghe thử':'🎵 Nghe thử')+'</button><button type="button" id="perfBtn" aria-label="Mở rộng bản nhạc toàn màn hình">⛶ Mở rộng</button></div></div><div class="tags">'+tagRow(s)+(metaRest(s.meta)?'<span class="meta">'+renderLyrics(metaRest(s.meta),'inline',k).replace(/^<div class="ln">|<\/div>$/g,'')+'</span>':'')+'</div>'+listenHtml(s)+
  '<div class="lyr '+view.mode+(hasHz(s)&&view.py?' hz':'')+'" style="--fs:'+view.fs+'px">'+withPy(s,'body',()=>renderLyrics(s.body,view.mode,k,true))+'</div></article>'+(plOpen?plBarHtml(s):'');
  plRebind();
@@ -983,6 +983,13 @@ function draftCheck(){if(draftDone||OFF||!songs.length)return;draftDone=true;con
    if(s&&!d.isNew){try{await archive(s.id,{title:up(String(d.title).trim())||'(CHƯA CÓ TÊN)',meta:d.meta,body:d.body,order:d.order,tags:d.tags,nghe:d.nghe,ngheFile:d.ngheFile,updatedAt:d.at},'bản nháp chưa lưu (anh chọn bỏ)')}catch(e){}}
    LS.set('sh.draft',null);toast('Đã bỏ bản đang sửa dở.')};
  })}
+
+/* v42 (anh yêu cầu 29/12): nút "⧉ Sao chép bài" cạnh "✎ Sửa bài": mở trang Thêm bài mới đã điền sẵn toàn bộ bài gốc
+   (tên thêm "(BẢN SAO)", capo/ghi chú, lời + hợp âm, tag, link nghe, file ghi âm). Chỉ thành bài mới khi anh bấm Lưu; bài gốc không đổi. */
+function copySong(s){if(!s)return;
+ editor(null,{title:up(s.title)+' (BẢN SAO)',meta:metaRest(s.meta||''),body:s.body||'',nghe:s.nghe||'',tags:JSON.parse(JSON.stringify(tagsOf(s))),ngheFile:s.ngheFile&&s.ngheFile.id?{...s.ngheFile}:null});
+ const h=$('#main .bar strong');if(h)h.textContent='Sao chép bài';
+ toast('Đã chép “'+s.title+'” thành bài mới. Anh sửa tên hoặc lời rồi bấm 💾 Lưu nhé.')}
 let delArm=0,renderTP=()=>{};
 const IQ=[['','Trưởng'],['m','Thứ m'],['7','7'],['m7','m7'],['maj7','maj7'],['6','6'],['m6','m6'],['9','9'],['add9','add9'],['sus2','sus2'],['sus4','sus4'],['7sus4','7sus4'],['dim','dim'],['m7b5','m7b5'],['aug','aug']];
 const INS={r:'C',q:'',b:'',s:false};
@@ -1025,9 +1032,10 @@ document.addEventListener('click',ev=>{
  if(b.id==='bdBtn'){filt.bd=!filt.bd;LS.set('sh.filt',filt);renderBeats();renderList();return}
  if(b.id==='sortBtn'){sortAZ=!sortAZ;LS.set('sh.az2',sortAZ);renderList();return}
  if(b.id==='back'){edLeave(()=>open(null));return}
- if((OFF||(!PWA&&!navigator.onLine))&&(b.id==='add'||b.id==='edit')){needNet(b.id==='add'?'Thêm bài mới':'Sửa bài');return}
+ if((OFF||(!PWA&&!navigator.onLine))&&(b.id==='add'||b.id==='edit'||b.id==='copyBtn')){needNet(b.id==='add'?'Thêm bài mới':b.id==='copyBtn'?'Sao chép bài':'Sửa bài');return}
  if(b.id==='add'){if(!col){toast('Chưa kết nối được kho dữ liệu nên chưa thêm bài được.');return}edLeave(()=>editor(null));return}
  if(b.id==='edit'){editor(songs.find(x=>x.id===cur));return}
+ if(b.id==='copyBtn'){if(!col){toast('Chưa kết nối được kho dữ liệu nên chưa sao chép được.');return}copySong(songs.find(x=>x.id===cur));return}
  if(b.id==='cancel'){edLeave(()=>{const id=editing&&!editing.isNew?editing.id:cur;editing=null;id?open(id,false):open(null)});return}
  if(b.id==='save'){save();return}
  if(b.id==='del'){del();return}
