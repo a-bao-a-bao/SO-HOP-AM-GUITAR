@@ -240,7 +240,7 @@ ruby{display:inline-flex;flex-direction:column;align-items:center;vertical-align
 .upl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px}.upl .hint{margin:0}
 .hint{font-size:13px;color:var(--mute);margin:6px 0 0}
 .prev{border:1px dashed var(--line);border-radius:14px;padding:18px;background:var(--card);align-self:start;position:sticky;top:80px;max-height:calc(100dvh - 120px);overflow:auto}
-.prev .lyr{font-size:16px}
+.prev .lyr{font-size:16px}.prev #pB .ln,.prev #pT{cursor:text}.prev #pB .ln:hover{background:light-dark(#fff4e8,#2a2018);border-radius:6px}.pvh{margin:-4px 0 10px;font-size:13px}
 .prev h3{margin:0 0 6px;font-size:22px}
 .danger{color:var(--red);border-color:var(--red);background:none}
 #dlg{position:fixed;inset:0;background:rgba(20,12,8,.55);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}#dlg[hidden]{display:none}
@@ -287,7 +287,7 @@ header button{white-space:nowrap}header h1 svg{flex:none}@media(max-width:520px)
 </div>
 </div>
 <div id="toast" role="status"><span id="tmsg"></span><button id="tundo" type="button">Hoàn tác</button></div>
-<script>window.SOHOPAM_PWA=true;window.SOHOPAM_VER="v42";</script>
+<script>window.SOHOPAM_PWA=true;window.SOHOPAM_VER="v43";</script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -743,7 +743,7 @@ document.addEventListener('keydown',e=>{if(e.target.id==='metBpm'&&e.key==='Ente
 document.addEventListener('focusin',e=>{if(e.target.id==='metBpm')setTimeout(()=>e.target.select(),0)});
 
 /* ===== An toàn dữ liệu (v40): không bao giờ ghi đè mất bản cũ ===== */
-const APPV='v42';let lastSync=0;
+const APPV='v43';let lastSync=0;
 function stripId(x){const {id,...d}=x||{};return d}
 function sameSong(a,b){return a&&b&&(a.title||'')===(b.title||'')&&(a.meta||'')===(b.meta||'')&&(a.body||'')===(b.body||'')&&JSON.stringify(tagsOf(a))===JSON.stringify(tagsOf(b))&&(a.nghe||'')===(b.nghe||'')&&((a.ngheFile||{}).id||'')===((b.ngheFile||{}).id||'')}
 async function archive(id,old,why){if(!old||!id)return;const at=Date.now();old=stripId(old);
@@ -906,6 +906,8 @@ function editor(s,dr,keep){
  $('#main').innerHTML='<div class="bar"><button id="cancel" type="button" title="Xong việc ở bài này, quay ra">✓ Xong</button><strong>'+(e.isNew?'Thêm bài mới':'Sửa bài')+'</strong><span id="edSt" class="edst"></span><div class="sp"></div>'+(e.isNew?'':'<button id="del" class="danger" type="button">Xóa bài</button>')+'<button id="save" class="primary" type="button">💾 Lưu</button></div>'+
  '<div class="ed"><div><div class="f"><label for="fT">Tên bài hát (tự viết in hoa khi lưu)</label><input id="fT" style="text-transform:uppercase" value="'+esc(e.title)+'"></div>'+
  '<div class="f"><label for="fM">Capo, ghi chú (không bắt buộc)</label><input id="fM" value="'+esc(metaRest(e.meta))+'" placeholder="Ví dụ: Capo 2"></div>'+
+ '<div class="f"><label for="fB">Lời và hợp âm</label><textarea id="fB" autocapitalize="off" autocorrect="off" spellcheck="false">'+esc(e.body)+'</textarea>'+
+ '<p class="hint">Đặt hợp âm trong ngoặc vuông ngay trước chữ: Bao ngày mẹ [Am]ngóng. Muốn tô đỏ hợp âm thì thêm dấu sao: [*F]. Để trống một dòng giữa các đoạn.</p></div>'+
  '<div class="f"><label for="fL">Link nghe bài hát (YouTube hoặc link khác, không bắt buộc)</label><input id="fL" type="url" inputmode="url" value="'+esc(e.nghe||'')+'" placeholder="https://www.youtube.com/watch?v=…"></div>'+
  '<div class="f"><label for="fF">File ghi âm của bài (không bắt buộc)</label><div class="upl"><input id="fF" type="file" accept="audio/*,video/*"><span id="fFs" class="hint">'+(e.ngheFile&&e.ngheFile.id?'Đã có: '+esc(e.ngheFile.name||'file ghi âm')+' <button type="button" id="fFx">Bỏ file</button>':'Chọn file ghi âm hoặc video (MP3, M4A, WAV, MP4…, tối đa 20 MB).')+'</span></div></div>'+
  '<div id="tp"></div>'+
@@ -917,9 +919,8 @@ function editor(s,dr,keep){
  '<label class="chk">Nốt trầm <select id="iB"><option value="">Không</option>'+NOTES.map(n=>'<option>'+n+'</option>').join('')+'</select></label>'+
  '<button type="button" class="primary" id="iGo">Chèn vào chỗ con trỏ</button></div></div>'+
  '<div class="il">Hợp âm đã dùng trong bài (bấm để chèn nhanh)</div><div class="chips" id="iU"></div></details>'+
- '<div class="f"><label for="fB">Lời và hợp âm</label><textarea id="fB" spellcheck="false">'+esc(e.body)+'</textarea>'+
- '<p class="hint">Đặt hợp âm trong ngoặc vuông ngay trước chữ: Bao ngày mẹ [Am]ngóng. Muốn tô đỏ hợp âm thì thêm dấu sao: [*F]. Để trống một dòng giữa các đoạn.</p></div>'+(e.isNew?'':'<div class="f"><button type="button" id="hBtn">🕘 Bản cũ của bài này</button><div class="hist" id="hL"></div></div>')+'</div>'+
- '<div class="prev" aria-label="Xem trước"><h3 id="pT"></h3><div class="tags"><span id="pG" style="display:contents"></span><span class="meta" id="pM"></span></div><div class="lyr inline" id="pB"></div></div></div>';
+ ''+(e.isNew?'':'<div class="f"><button type="button" id="hBtn">🕘 Bản cũ của bài này</button><div class="hist" id="hL"></div></div>')+'</div>'+
+ '<div class="prev" aria-label="Xem trước"><p class="hint pvh">👆 Đây là bản xem trước. Chạm vào dòng nào thì con trỏ nhảy tới đúng dòng đó trong ô “Lời và hợp âm” để sửa.</p><h3 id="pT"></h3><div class="tags"><span id="pG" style="display:contents"></span><span class="meta" id="pM"></span></div><div class="lyr inline" id="pB"></div></div></div>';
  const pv=()=>{$('#pT').textContent=up($('#fT').value)||'(CHƯA CÓ TÊN)';$('#pG').innerHTML=tagRow(e);const m=$('#fM').value;$('#pM').style.display=m?'':'none';$('#pM').innerHTML=renderLyrics(m,'inline',0).replace(/^<div class="ln">|<\/div>$/g,'');$('#pB').innerHTML=renderLyrics($('#fB').value,'inline',0)};
  ['#fT','#fM','#fB'].forEach(i=>$(i).addEventListener('input',pv));$('#fB').addEventListener('input',renderIns);renderIns();renderTP=()=>{$('#tp').innerHTML=Object.entries(TAGS).map(([k,d])=>{const v=tagVals(e,k);return '<fieldset class="tagpick"><legend>'+d.label+'</legend><p class="hint">'+(d.multi?'Chọn một hoặc nhiều, hoặc để trống.':'Chọn một, bấm lại để bỏ chọn.')+'</p><div class="chips">'+d.opts.map(o=>'<button class="chip" type="button" data-tk="'+k+'" data-tv="'+esc(o)+'" aria-pressed="'+v.includes(o)+'">'+esc(o)+'</button>').join('')+'</div></fieldset>'}).join('')+'<fieldset class="tagpick"><legend>Đánh dấu</legend><p class="hint">Bài có trong danh sách biểu diễn (không phải thể loại).</p><div class="chips"><button class="chip" type="button" id="bdTog" aria-pressed="'+!!e.tags.bd+'">🎤 Biểu diễn</button></div></fieldset>';pv()};renderTP();
  edBase=edSnap();
@@ -990,6 +991,23 @@ function copySong(s){if(!s)return;
  editor(null,{title:up(s.title)+' (BẢN SAO)',meta:metaRest(s.meta||''),body:s.body||'',nghe:s.nghe||'',tags:JSON.parse(JSON.stringify(tagsOf(s))),ngheFile:s.ngheFile&&s.ngheFile.id?{...s.ngheFile}:null});
  const h=$('#main .bar strong');if(h)h.textContent='Sao chép bài';
  toast('Đã chép “'+s.title+'” thành bài mới. Anh sửa tên hoặc lời rồi bấm 💾 Lưu nhé.')}
+
+/* v43 (anh báo 29/12: trên iPad không sửa được lời/hợp âm): ô "Lời và hợp âm" đưa lên ngay sau Capo;
+   chạm vào một dòng ở khung xem trước → nhảy tới đúng dòng đó trong ô sửa (đặt con trỏ, cuộn tới). */
+const pvKey=t=>String(t).replace(/\[[^\]]*\]/g,'').replace(/[\s\u00a0]+/g,'').toLowerCase();
+document.addEventListener('click',e=>{const pv=e.target.closest&&e.target.closest('.prev');if(!pv||!editing)return;const ta=$('#fB');if(!ta)return;
+ if(e.target.closest('.c[data-ch]'))e.stopPropagation();
+ let pos=null;const ln=e.target.closest('#pB .ln');
+ if(ln){const k=pvKey(ln.innerText);const lines=ta.value.split('\n');let off=0;
+  for(const L of lines){const lk=pvKey(L);if(k&&lk&&(lk===k||lk.startsWith(k)||k.startsWith(lk))){pos=off;break}off+=L.length+1}
+  if(pos===null){const all=[...document.querySelectorAll('#pB .ln')];const i=all.indexOf(ln);let n=0;off=0;for(const L of lines){if(L.trim()){if(n===i){pos=off;break}n++}off+=L.length+1}}}
+ else if(e.target.closest('#pT')){const t=$('#fT');t.scrollIntoView({block:'center'});t.focus();return}
+ if(pos===null)pos=0;
+ ta.focus({preventScroll:true});try{ta.setSelectionRange(pos,pos)}catch(x){}
+ const lh=parseFloat(getComputedStyle(ta).lineHeight)||26,row=ta.value.slice(0,pos).split('\n').length-1;
+ ta.scrollIntoView({block:'start'});ta.scrollTop=Math.max(0,row*lh-60);
+ const m=$('#main');if(ta.scrollHeight<=ta.clientHeight+2)m.scrollTop+=Math.max(0,row*lh-120);
+},true);
 let delArm=0,renderTP=()=>{};
 const IQ=[['','Trưởng'],['m','Thứ m'],['7','7'],['m7','m7'],['maj7','maj7'],['6','6'],['m6','m6'],['9','9'],['add9','add9'],['sus2','sus2'],['sus4','sus4'],['7sus4','7sus4'],['dim','dim'],['m7b5','m7b5'],['aug','aug']];
 const INS={r:'C',q:'',b:'',s:false};
